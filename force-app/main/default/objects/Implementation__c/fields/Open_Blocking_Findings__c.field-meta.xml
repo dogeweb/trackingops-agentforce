@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Open_Blocking_Findings__c</fullName><description>Current count of open or remediating Critical and High validation findings, maintained by deterministic validation persistence.</description><label>Open Blocking Findings</label><precision>5</precision><scale>0</scale><type>Number</type></CustomField>

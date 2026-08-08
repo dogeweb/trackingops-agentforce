@@ -1,0 +1,107 @@
+# PROPOSED DATA 360 INPUT — NOT INGESTED
+# Design contract only. This is not generated, deployable, or valid Data 360 metadata.
+contract_version: 1
+status: manual-only-unexecuted
+scope: synthetic LumenCasa telemetry; no identity resolution
+source_files:
+  initial: lumencasa-initial-defects.csv
+  corrected: lumencasa-corrected.csv
+canonical_keys:
+  implementation_key:
+    value: LCI-FY27-IMPLEMENTATION
+    resolves_to: Implementation__c.Source_Opportunity_Key__c
+    rule: Resolve at provider runtime; never place a Salesforce ID in the fixture or DLO.
+  asset_key:
+    values: [LCI-FY27-WEB-PROD, LCI-FY27-IOS-PROD, LCI-FY27-ANDROID-PROD]
+    resolves_to: Asset.TrackingOps_Key__c
+    rule: Resolve at provider runtime; key must belong to the resolved implementation.
+proposed_data_stream:
+  name: TrackingOps_Synthetic_Telemetry_Stream
+  input: CSV fixture selected by approved operator
+  status: unexecuted-manual-only
+proposed_dlo:
+  name: TrackingOpsTelemetryInput
+  fields:
+    implementation_key: {type: Text, source: implementation_key}
+    asset_key: {type: Text, source: asset_key}
+    platform: {type: Text, source: platform}
+    event_name: {type: Text, source: event_name}
+    event_id: {type: Text, source: event_id}
+    event_occurred_at: {type: DateTime, source: event_occurred_at}
+    source_received_at: {type: DateTime, source: source_received_at}
+    order_id: {type: Text, source: order_id}
+    order_value: {type: Decimal, source: order_value, blank_semantics: missing-or-invalid}
+    currency: {type: Text, source: currency}
+    consent_state: {type: Text, source: consent_state}
+proposed_custom_dmo:
+  name: TrackingOpsTelemetryEvent
+  status: unexecuted-manual-only
+  grain: one accepted raw telemetry row
+  fields:
+    implementation_key: {from_dlo: implementation_key, type: Text}
+    asset_key: {from_dlo: asset_key, type: Text}
+    platform: {from_dlo: platform, type: Text}
+    event_name: {from_dlo: event_name, type: Text}
+    event_id: {from_dlo: event_id, type: Text}
+    occurred_at: {from_dlo: event_occurred_at, type: DateTime}
+    received_at: {from_dlo: source_received_at, type: DateTime}
+    order_id: {from_dlo: order_id, type: Text}
+    order_value: {from_dlo: order_value, type: Decimal}
+    currency: {from_dlo: currency, type: Text}
+    consent_state: {from_dlo: consent_state, type: Text}
+  relationship_design:
+    implementation: implementation_key -> Implementation__c.Source_Opportunity_Key__c
+    asset: asset_key -> Asset.TrackingOps_Key__c
+    constraints:
+      - No person, contact, device, or identity-resolution relationship.
+      - Reject or surface as unmapped any row whose keys do not resolve to one implementation and one Asset owned by it.
+proposed_supported_aggregate:
+  name: TrackingOpsTelemetryEvidence
+  preferred_mechanism: Calculated Insight; use a supported equivalent only if observed in the approved org
+  status: unexecuted-manual-only
+  group_by: [implementation_key, asset_key, platform, event_name, property_name]
+  output_fields:
+    observed_count: count raw rows
+    last_seen_at: maximum occurred_at
+    source_last_received_at: maximum received_at
+    duplicate_rate_percent: ((count raw rows - count distinct event_id) / count raw rows) * 100
+    valid_property_rate_percent: (count valid property values / count raw rows) * 100
+    data_type: expected physical value type for property rows; null for event rows
+    external_evidence_id: stable aggregate identity including batch/window/group dimensions
+  emitted_rows:
+    - Event row: property_name is null; valid_property_rate_percent is 100 when observed_count is positive.
+    - Purchase property row: one row each for order_id String, order_value Decimal, currency String, consent_state String.
+  validity_rules:
+    order_id: nonblank text
+    order_value: parseable decimal and nonblank
+    currency: nonblank text
+    consent_state: nonblank text
+validator_evidence_dto:
+  class: TelemetryEvidence
+  mappings:
+    implementationId: resolved Salesforce ID from implementation_key
+    assetId: resolved Salesforce ID from asset_key
+    eventName: event_name
+    propertyName: property_name
+    observedCount: observed_count
+    lastSeenAt: last_seen_at
+    duplicateRate: duplicate_rate_percent
+    validPropertyRate: valid_property_rate_percent
+    dataType: data_type
+    sourceType: Data 360
+    externalEvidenceId: external_evidence_id
+  provider_contract:
+    - Accept implementation Salesforce IDs and requested window bounds from TelemetryEvidenceProvider.
+    - Resolve those IDs to canonical logical keys before querying the approved aggregate.
+    - Return only rows within the requested window and for requested implementations.
+    - Preserve empty result as an empty list; do not fabricate event or property rows.
+    - Fail explicitly when aggregate access, key resolution, query, or freshness fields are unavailable.
+fixture_expectations:
+  initial:
+    raw_row_count: 16
+    web_checkout_started: {observed_count: 2, distinct_event_id_count: 1, duplicate_rate_percent: 50}
+    android_purchase_order_value: {observed_count: 1, valid_property_rate_percent: 0, data_type: Decimal}
+  corrected:
+    raw_row_count: 15
+    web_checkout_started: {observed_count: 1, distinct_event_id_count: 1, duplicate_rate_percent: 0}
+    android_purchase_order_value: {observed_count: 1, valid_property_rate_percent: 100, data_type: Decimal}

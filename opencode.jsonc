@@ -1,0 +1,402 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Direct OpenAI provider defaults, matching the intended Pro-auth workflow.
+  // Run /models once after /connect. For Zen, replace openai/ with opencode/.
+  "model": "openai/gpt-5.6-terra",
+  "small_model": "openai/gpt-5.6-luna",
+  "default_agent": "delivery",
+  "subagent_depth": 1,
+
+  "share": "disabled",
+  "snapshot": true,
+  "autoupdate": "notify",
+  "formatter": true,
+  "lsp": true,
+
+  "provider": {
+    "openai": {
+      "options": {
+        "timeout": 600000,
+        "chunkTimeout": 60000,
+        "setCacheKey": true
+      }
+    }
+  },
+
+  "compaction": {
+    "auto": true,
+    "prune": true,
+    "reserved": 16000
+  },
+
+  "instructions": [
+    "AGENTS.md",
+    "docs/PROJECT_BRIEF.md",
+    "docs/ACCEPTANCE_CRITERIA.md",
+    "docs/SALESFORCE_CONVENTIONS.md",
+    "docs/BUILD_PLAN.md",
+    "docs/FEATURE_STATUS.md"
+  ],
+
+  "watcher": {
+    "ignore": [
+      ".git/**",
+      ".sf/**",
+      ".sfdx/**",
+      ".local/**",
+      ".scannerwork/**",
+      "node_modules/**",
+      "coverage/**",
+      "dist/**",
+      "tmp/**",
+      "reports/generated/**"
+    ]
+  },
+
+  // Two focused MCP instances avoid loading the entire 60+ tool catalog into every agent.
+  "mcp": {
+    "salesforce_core": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@salesforce/mcp@latest",
+        "--orgs",
+        "DEFAULT_TARGET_ORG",
+        "--toolsets",
+        "orgs,metadata,data,testing,code-analysis,users",
+        "--no-telemetry"
+      ],
+      "enabled": true,
+      "timeout": 30000
+    },
+    "salesforce_lwc": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@salesforce/mcp@latest",
+        "--orgs",
+        "DEFAULT_TARGET_ORG",
+        "--toolsets",
+        "lwc-experts,experts-validation",
+        "--no-telemetry"
+      ],
+      "enabled": true,
+      "timeout": 30000
+    }
+  },
+
+  "tools": {
+    "salesforce_core_*": false,
+    "salesforce_lwc_*": false
+  },
+
+  "permission": {
+    "*": "ask",
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "lsp": "allow",
+    "todowrite": "allow",
+    "edit": "ask",
+    "webfetch": "allow",
+    "websearch": "allow",
+    "external_directory": "deny",
+
+    "task": {
+      "*": "deny"
+    },
+
+    "bash": {
+      "*": "ask",
+
+      "pwd": "allow",
+      "ls": "allow",
+      "ls *": "allow",
+      "find *": "allow",
+      "cat *": "allow",
+      "head *": "allow",
+      "tail *": "allow",
+      "sed *": "allow",
+      "grep *": "allow",
+      "rg *": "allow",
+      "wc *": "allow",
+      "sort *": "allow",
+      "uniq *": "allow",
+      "diff *": "allow",
+      "which *": "allow",
+      "command -v *": "allow",
+
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git branch*": "allow",
+      "git show*": "allow",
+
+      "node --version*": "allow",
+      "npm --version*": "allow",
+      "npx --version*": "allow",
+      "python --version*": "allow",
+      "python3 --version*": "allow",
+      "java -version*": "allow",
+      "sf --version*": "allow",
+      "sf plugins*": "allow",
+      "sf config get*": "allow",
+      "sf org list*": "allow",
+      "sf org display*": "allow",
+      "sf project deploy preview*": "allow",
+      "sf project deploy validate*": "allow",
+      "sf project retrieve preview*": "allow",
+      "sf apex run test*": "allow",
+      "sf agent validate authoring-bundle*": "allow",
+      "sf agent test run*": "allow",
+      "sf data query*": "allow",
+      "sf code-analyzer run*": "allow",
+      "sf lightning dev component*": "allow",
+
+      "npm test*": "allow",
+      "npm run lint*": "allow",
+      "npm run test*": "allow",
+      "npm run format*": "allow",
+      "npx prettier*": "allow",
+      "npx eslint*": "allow",
+      "npx sfdx-lwc-jest*": "allow",
+      "python3 scripts/*": "allow",
+
+      "npm install*": "ask",
+      "npm ci*": "ask",
+      "git commit*": "ask",
+      "sf project deploy start*": "ask",
+      "sf project retrieve start*": "ask",
+      "sf agent publish authoring-bundle*": "ask",
+      "sf data import*": "ask",
+      "sf data upsert*": "ask",
+      "sf org login*": "ask",
+
+      "git push*": "deny",
+      "git reset --hard*": "deny",
+      "git clean -fd*": "deny",
+      "rm -rf*": "deny",
+      "sf org delete*": "deny",
+      "sf data delete*": "deny"
+    },
+
+    "salesforce_core_*": "ask",
+    "salesforce_core_get_username": "allow",
+    "salesforce_core_list_all_orgs": "allow",
+    "salesforce_core_run_soql_query": "allow",
+    "salesforce_core_run_apex_test": "allow",
+    "salesforce_core_run_agent_test": "allow",
+    "salesforce_core_run_code_analyzer": "allow",
+    "salesforce_core_query_code_analyzer_results": "allow",
+    "salesforce_core_deploy_metadata": "ask",
+    "salesforce_core_retrieve_metadata": "ask",
+    "salesforce_core_assign_permission_set": "ask",
+
+    "salesforce_lwc_*": "ask",
+    "salesforce_lwc_guide_*": "allow",
+    "salesforce_lwc_explore_*": "allow",
+    "salesforce_lwc_reference_*": "allow",
+    "salesforce_lwc_review_lwc_jest_tests": "allow",
+    "salesforce_lwc_run_lwc_accessibility_jest_tests": "allow",
+    "salesforce_lwc_validate_and_optimize": "allow",
+    "salesforce_lwc_score_issues": "allow"
+  },
+
+  "agent": {
+    "delivery": {
+      "description": "Primary delivery lead. Orchestrates architecture, implementation, verification, and recruiter-ready packaging without overclaiming org-only capabilities.",
+      "mode": "primary",
+      "model": "openai/gpt-5.6-terra",
+      "temperature": 0.1,
+      "steps": 100,
+      "prompt": "{file:./.opencode/prompts/delivery.md}",
+      "tools": {
+        "salesforce_core_*": true,
+        "salesforce_lwc_*": false
+      },
+      "permission": {
+        "edit": "allow",
+        "task": {
+          "*": "deny",
+          "architect": "allow",
+          "core-builder": "allow",
+          "agentforce-builder": "allow",
+          "data360-builder": "allow",
+          "lwc-builder": "allow",
+          "qa": "allow",
+          "salesforce-reviewer": "allow",
+          "portfolio-reviewer": "allow",
+          "docs": "allow"
+        }
+      }
+    },
+
+    "architect": {
+      "description": "Read-only Salesforce solution architect for capability discovery, standard-vs-custom design, dependency ordering, governance, and scope control.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.1,
+      "steps": 32,
+      "prompt": "{file:./.opencode/prompts/architect.md}",
+      "tools": {
+        "salesforce_core_*": true,
+        "salesforce_lwc_*": false
+      },
+      "permission": {
+        "edit": "deny",
+        "task": "deny",
+        "salesforce_core_deploy_metadata": "deny",
+        "salesforce_core_retrieve_metadata": "deny",
+        "salesforce_core_assign_permission_set": "deny"
+      }
+    },
+
+    "core-builder": {
+      "description": "Implements the standard CRM/Service foundation, custom tracking domain, Flows, Apex, permissions, seed data, and tests.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-terra",
+      "temperature": 0.1,
+      "steps": 70,
+      "prompt": "{file:./.opencode/prompts/core-builder.md}",
+      "tools": {
+        "salesforce_core_*": true,
+        "salesforce_lwc_*": false
+      },
+      "permission": {
+        "edit": "allow",
+        "task": "deny"
+      }
+    },
+
+    "agentforce-builder": {
+      "description": "Builds the Tracking Implementation Copilot, Apex/Flow/Prompt actions, Knowledge grounding, human confirmation, Agentforce DX source, and tests.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.1,
+      "steps": 65,
+      "prompt": "{file:./.opencode/prompts/agentforce-builder.md}",
+      "tools": {
+        "salesforce_core_*": true,
+        "salesforce_lwc_*": false
+      },
+      "permission": {
+        "edit": "allow",
+        "task": "deny"
+      }
+    },
+
+    "data360-builder": {
+      "description": "Implements verified Data 360 telemetry ingestion, DLO/DMO mapping, insights, and an explicit core fallback when native capability is unavailable.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-terra",
+      "temperature": 0.1,
+      "steps": 55,
+      "prompt": "{file:./.opencode/prompts/data360-builder.md}",
+      "tools": {
+        "salesforce_core_*": true,
+        "salesforce_lwc_*": false
+      },
+      "permission": {
+        "edit": "allow",
+        "task": "deny"
+      }
+    },
+
+    "lwc-builder": {
+      "description": "Builds the SLDS-native TrackingOps Lightning UX, readiness panel or Lightning Type, record-page integration, and Jest/accessibility tests.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-terra",
+      "temperature": 0.1,
+      "steps": 60,
+      "prompt": "{file:./.opencode/prompts/lwc-builder.md}",
+      "tools": {
+        "salesforce_core_*": true,
+        "salesforce_lwc_*": true
+      },
+      "permission": {
+        "edit": "allow",
+        "task": "deny"
+      }
+    },
+
+    "qa": {
+      "description": "Adversarial test engineer for Apex, Flow, LWC, Agentforce, Data 360/fallback integrity, security, and reproducibility.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-terra",
+      "temperature": 0.0,
+      "steps": 55,
+      "prompt": "{file:./.opencode/prompts/qa.md}",
+      "tools": {
+        "salesforce_core_*": true,
+        "salesforce_lwc_*": true
+      },
+      "permission": {
+        "edit": "allow",
+        "task": "deny",
+        "salesforce_core_deploy_metadata": "deny",
+        "salesforce_core_retrieve_metadata": "deny",
+        "salesforce_core_assign_permission_set": "deny"
+      }
+    },
+
+    "salesforce-reviewer": {
+      "description": "Read-only senior reviewer for Salesforce architecture, Data 360, Agentforce, security, metadata validity, and technical-screen credibility.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.0,
+      "steps": 42,
+      "prompt": "{file:./.opencode/prompts/salesforce-reviewer.md}",
+      "tools": {
+        "salesforce_core_*": true,
+        "salesforce_lwc_*": true
+      },
+      "permission": {
+        "edit": "deny",
+        "task": "deny",
+        "salesforce_core_deploy_metadata": "deny",
+        "salesforce_core_retrieve_metadata": "deny",
+        "salesforce_core_assign_permission_set": "deny"
+      }
+    },
+
+    "portfolio-reviewer": {
+      "description": "Read-only recruiter, hiring-manager, and technical-interviewer reviewer for instant clarity, differentiation, evidence, and interview readiness.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.0,
+      "steps": 36,
+      "prompt": "{file:./.opencode/prompts/portfolio-reviewer.md}",
+      "tools": {
+        "salesforce_core_*": false,
+        "salesforce_lwc_*": false
+      },
+      "permission": {
+        "edit": "deny",
+        "bash": "deny",
+        "task": "deny"
+      }
+    },
+
+    "docs": {
+      "description": "Writes recruiter-first documentation and portfolio outputs strictly from verified source and execution evidence.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-luna",
+      "temperature": 0.2,
+      "steps": 40,
+      "prompt": "{file:./.opencode/prompts/docs.md}",
+      "tools": {
+        "salesforce_core_*": false,
+        "salesforce_lwc_*": false
+      },
+      "permission": {
+        "edit": "allow",
+        "bash": "deny",
+        "task": "deny"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "trackingops-agentforce",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Salesforce-native analytics implementation onboarding control tower",
+  "scripts": {
+    "test:lwc": "sfdx-lwc-jest",
+    "test:lwc:coverage": "sfdx-lwc-jest --coverage"
+  },
+  "devDependencies": {
+    "@salesforce/mcp": "^0.30.15",
+    "@salesforce/sfdx-lwc-jest": "^7.1.1"
+  }
+}

@@ -1,0 +1,5 @@
+# Local Salesforce CLI state and generated test output.
+.sf/
+.sfdx/
+coverage/
+reports/generated/

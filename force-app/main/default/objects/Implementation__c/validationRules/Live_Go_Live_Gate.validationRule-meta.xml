@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Live_Go_Live_Gate</fullName>
+    <active>true</active>
+    <description>Hard deterministic gate for transition to Live. It cannot be bypassed by Agentforce or a user claim.</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Status__c),
+    ISPICKVAL(Status__c, &quot;Live&quot;),
+    OR(
+        Readiness_Score__c &lt; $CustomMetadata.TrackingOps_Config__mdt.Default.Readiness_Threshold__c,
+        NOT(ISPICKVAL(Latest_Validation_Status__c, &quot;Pass&quot;)),
+        ISBLANK(Latest_Validation_Run__c),
+        ISBLANK(Latest_Evidence_At__c),
+        ((NOW() - Latest_Evidence_At__c) * 24) &gt; $CustomMetadata.TrackingOps_Config__mdt.Default.Validation_Freshness_Hours__c,
+        Open_Blocking_Findings__c &gt; 0,
+        NOT(Customer_Signoff__c),
+        NOT(Tracking_Plan_Reviewed__c),
+        NOT(Required_Onboarding_Tasks_Complete__c)
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>Go-live is blocked: persist an authoritative Pass validation with fresh telemetry evidence, clear all open Critical and High findings, meet the readiness threshold, record signoff and tracking-plan review, and complete required onboarding tasks.</errorMessage>
+</ValidationRule>

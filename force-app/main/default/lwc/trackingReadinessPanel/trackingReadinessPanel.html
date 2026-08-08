@@ -1,0 +1,99 @@
+<template>
+    <lightning-card title="Tracking readiness" icon-name="standard:metrics">
+        <div class="slds-p-horizontal_small slds-p-bottom_small" aria-live="polite">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading deterministic readiness evidence" size="small"></lightning-spinner>
+                <p class="slds-assistive-text">Loading readiness evidence.</p>
+            </template>
+
+            <template lwc:elseif={isError}>
+                <section class="slds-notify slds-notify_alert slds-alert_error" role="alert">
+                    <h2>{errorCode}</h2>
+                    <p>{errorMessage}</p>
+                </section>
+            </template>
+
+            <template lwc:elseif={isEmpty}>
+                <section class="slds-notify slds-notify_alert slds-alert_warning" role="status">
+                    <h2>No persisted validation evidence</h2>
+                    <p>{panel.errorMessage}</p>
+                    <p class="slds-m-top_x-small">{panel.uncertainty}</p>
+                </section>
+            </template>
+
+            <template lwc:else>
+                <section class={stateClass} aria-label={stateLabel}>
+                    <p class="slds-p-around_x-small"><strong>{stateLabel}</strong></p>
+                </section>
+                <dl class="slds-list_horizontal slds-wrap slds-m-top_small">
+                    <div class="slds-item slds-m-right_large">
+                        <dt class="slds-text-title">Readiness score</dt>
+                        <dd><lightning-formatted-number value={panel.readinessScore} maximum-fraction-digits="0"></lightning-formatted-number></dd>
+                    </div>
+                    <div class="slds-item slds-m-right_large">
+                        <dt class="slds-text-title">Validation status</dt>
+                        <dd>{panel.validationStatus}</dd>
+                    </div>
+                    <div class="slds-item slds-m-right_large">
+                        <dt class="slds-text-title">Validation age</dt>
+                        <dd>{validationAge}</dd>
+                    </div>
+                    <div class="slds-item slds-m-right_large">
+                        <dt class="slds-text-title">Critical / High findings</dt>
+                        <dd>{panel.criticalCount} / {panel.highCount}</dd>
+                    </div>
+                    <div class="slds-item slds-m-right_large">
+                        <dt class="slds-text-title">Evidence source</dt>
+                        <dd>{panel.sourceMode}</dd>
+                    </div>
+                    <div class="slds-item">
+                        <dt class="slds-text-title">Affected platform</dt>
+                        <dd>{panel.affectedPlatforms}</dd>
+                    </div>
+                </dl>
+
+                <template lwc:if={isStale}>
+                    <p class="slds-text-color_error slds-m-top_small" role="status">Stored evidence is stale and cannot support a go-live decision.</p>
+                </template>
+                <template lwc:if={isBlocked}>
+                    <p class="slds-text-color_error slds-m-top_small" role="status">Critical or High findings block readiness. This panel does not change implementation status.</p>
+                </template>
+
+                <section class="slds-m-top_medium" aria-labelledby="evidence-heading">
+                    <h2 id="evidence-heading" class="slds-text-heading_small">Stored evidence</h2>
+                    <dl class="slds-list_horizontal slds-wrap">
+                        <div class="slds-item slds-m-right_large"><dt>Validation run ID</dt><dd>{panel.validationRunId}</dd></div>
+                        <div class="slds-item slds-m-right_large"><dt>Execution ID</dt><dd>{panel.executionId}</dd></div>
+                        <div class="slds-item"><dt>Completed</dt><dd><lightning-formatted-date-time value={panel.validationCompletedAt}></lightning-formatted-date-time></dd></div>
+                    </dl>
+                </section>
+
+                <section class="slds-m-top_medium" aria-labelledby="findings-heading">
+                    <h2 id="findings-heading" class="slds-text-heading_small">Critical and High findings</h2>
+                    <template lwc:if={panel.findings.length}>
+                        <ul class="slds-list_dotted slds-m-left_large">
+                            <template for:each={panel.findings} for:item="finding">
+                                 <li key={finding.id} class="slds-m-vertical_x-small">
+                                     <strong>{finding.severity}: {finding.type}</strong> — {finding.platform} — Evidence ID: {finding.id}
+                                     <template lwc:if={finding.evidence}>
+                                         <p class="slds-text-body_small">{finding.evidence}</p>
+                                     </template>
+                                 </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else>
+                        <p>No open Critical or High findings are recorded for this validation run.</p>
+                    </template>
+                </section>
+
+                <section class="slds-m-top_medium" aria-labelledby="next-action-heading">
+                    <h2 id="next-action-heading" class="slds-text-heading_small">Recommended next action</h2>
+                    <p>{panel.nextAction}</p>
+                    <p class="slds-text-body_small slds-m-top_x-small">Uncertainty: {panel.uncertainty}</p>
+                </section>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

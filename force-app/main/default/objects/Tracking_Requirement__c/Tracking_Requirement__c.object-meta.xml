@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Approved expected analytics event and property contract for an implementation.</description>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <label>Tracking Requirement</label>
+    <nameField><label>Tracking Requirement Name</label><type>Text</type></nameField>
+    <pluralLabel>Tracking Requirements</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

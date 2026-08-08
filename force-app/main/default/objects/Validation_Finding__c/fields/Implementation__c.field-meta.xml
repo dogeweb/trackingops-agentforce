@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Implementation__c</fullName><description>Implementation affected by the evidence-backed defect.</description><label>Implementation</label><referenceTo>Implementation__c</referenceTo><relationshipName>Validation_Findings</relationshipName><type>Lookup</type></CustomField>

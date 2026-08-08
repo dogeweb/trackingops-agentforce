@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Validation_Run__c</fullName><description>Immutable validation run reviewed when this decision was made.</description><label>Validation Run</label><referenceTo>Validation_Run__c</referenceTo><relationshipName>Recommendations</relationshipName><type>Lookup</type></CustomField>

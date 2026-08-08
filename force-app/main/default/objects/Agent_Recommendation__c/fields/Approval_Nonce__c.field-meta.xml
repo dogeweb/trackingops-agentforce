@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Approval_Nonce__c</fullName><description>Server-created one-time nonce bound to the displayed pending recommendation.</description><label>Approval Nonce</label><length>64</length><type>Text</type></CustomField>
