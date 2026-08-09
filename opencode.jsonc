@@ -176,7 +176,7 @@
       "sf data upsert*": "ask",
       "sf org login*": "ask",
 
-      "git push*": "deny",
+      "git push*": "ask",
       "git reset --hard*": "deny",
       "git clean -fd*": "deny",
       "rm -rf*": "deny",
