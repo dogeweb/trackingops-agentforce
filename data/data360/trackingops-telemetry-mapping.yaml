@@ -1,7 +1,7 @@
 # PROPOSED DATA 360 INPUT — NOT INGESTED
 # Design contract only. This is not generated, deployable, or valid Data 360 metadata.
-contract_version: 1
-status: manual-only-unexecuted
+contract_version: 2
+status: native-data-360-manual-only-unverified; core-fallback-deployed-and-verified
 scope: synthetic LumenCasa telemetry; no identity resolution
 source_files:
   initial: lumencasa-initial-defects.csv
@@ -9,11 +9,11 @@ source_files:
 canonical_keys:
   implementation_key:
     value: LCI-FY27-IMPLEMENTATION
-    resolves_to: Implementation__c.Source_Opportunity_Key__c
+    resolves_to: Implementation__c.Telemetry_Key__c
     rule: Resolve at provider runtime; never place a Salesforce ID in the fixture or DLO.
   asset_key:
     values: [LCI-FY27-WEB-PROD, LCI-FY27-IOS-PROD, LCI-FY27-ANDROID-PROD]
-    resolves_to: Asset.TrackingOps_Key__c
+    resolves_to: Asset.Telemetry_Key__c
     rule: Resolve at provider runtime; key must belong to the resolved implementation.
 proposed_data_stream:
   name: TrackingOps_Synthetic_Telemetry_Stream
@@ -50,8 +50,8 @@ proposed_custom_dmo:
     currency: {from_dlo: currency, type: Text}
     consent_state: {from_dlo: consent_state, type: Text}
   relationship_design:
-    implementation: implementation_key -> Implementation__c.Source_Opportunity_Key__c
-    asset: asset_key -> Asset.TrackingOps_Key__c
+    implementation: implementation_key -> Implementation__c.Telemetry_Key__c
+    asset: asset_key -> Asset.Telemetry_Key__c
     constraints:
       - No person, contact, device, or identity-resolution relationship.
       - Reject or surface as unmapped any row whose keys do not resolve to one implementation and one Asset owned by it.
@@ -64,6 +64,7 @@ proposed_supported_aggregate:
     observed_count: count raw rows
     last_seen_at: maximum occurred_at
     source_last_received_at: maximum received_at
+    evidence_at: last_seen_at; persist to Validation_Run__c.Evidence_At__c, never validation completion time
     duplicate_rate_percent: ((count raw rows - count distinct event_id) / count raw rows) * 100
     valid_property_rate_percent: (count valid property values / count raw rows) * 100
     data_type: expected physical value type for property rows; null for event rows
@@ -85,6 +86,7 @@ validator_evidence_dto:
     propertyName: property_name
     observedCount: observed_count
     lastSeenAt: last_seen_at
+    evidenceAt: evidence_at
     duplicateRate: duplicate_rate_percent
     validPropertyRate: valid_property_rate_percent
     dataType: data_type

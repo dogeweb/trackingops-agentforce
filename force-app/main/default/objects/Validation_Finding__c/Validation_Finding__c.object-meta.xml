@@ -2,6 +2,7 @@
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Evidence-backed tracking defect produced by a validation run.</description>
     <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
     <label>Validation Finding</label>
     <nameField><label>Validation Finding Name</label><type>Text</type></nameField>
     <pluralLabel>Validation Findings</pluralLabel>

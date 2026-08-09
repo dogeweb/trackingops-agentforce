@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Latest_Non_Passing_Validation_Runs</fullName>
+    <booleanFilter>1 OR 2</booleanFilter>
+    <columns>NAME</columns>
+    <columns>Implementation__c</columns>
+    <columns>Overall_Status__c</columns>
+    <columns>Coverage_Percent__c</columns>
+    <columns>Freshness_Minutes__c</columns>
+    <columns>Telemetry_Source__c</columns>
+    <columns>Completed_At__c</columns>
+    <filters>
+        <field>Overall_Status__c</field>
+        <operation>equals</operation>
+        <value>Fail</value>
+    </filters>
+    <filters>
+        <field>Overall_Status__c</field>
+        <operation>equals</operation>
+        <value>Insufficient Evidence</value>
+    </filters>
+    <filterScope>Everything</filterScope>
+    <label>Non-Passing Validation Runs</label>
+</ListView>

@@ -2,6 +2,7 @@
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Immutable summary of one deterministic tracking validation execution.</description>
     <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
     <label>Validation Run</label>
     <nameField><label>Validation Run Name</label><type>Text</type></nameField>
     <pluralLabel>Validation Runs</pluralLabel>

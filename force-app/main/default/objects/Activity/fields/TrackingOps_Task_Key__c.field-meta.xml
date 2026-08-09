@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>TrackingOps_Task_Key__c</fullName><description>Unique deterministic task key; concurrency backstop for handoff and remediation work.</description><externalId>true</externalId><label>TrackingOps Task Key</label><length>100</length><unique>true</unique><type>Text</type></CustomField>

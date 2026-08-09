@@ -3,3 +3,5 @@
 .sfdx/
 coverage/
 reports/generated/
+# Local LWC Jest tests are not deployable Lightning component source.
+force-app/main/default/lwc/**/__tests__/**

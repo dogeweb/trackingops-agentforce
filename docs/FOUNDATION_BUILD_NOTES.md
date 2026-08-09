@@ -1,5 +1,9 @@
 # Local foundation build notes
 
+> Historical build note. Current verified status is maintained in docs/FEATURE_STATUS.md and docs/DEPLOYMENT_EVIDENCE.md.
+
+Current runtime status supersedes the historical queue reference below: the verified queue is `TrackingOps_Remediation`.
+
 ## Scope and evidence boundary
 
 This note records only local source decisions from the foundation build. No metadata has been deployed or validated against an org.
@@ -8,7 +12,7 @@ This note records only local source decisions from the foundation build. No meta
 
 - **TrackingOps Blockers queue:** no Queue/QueueSobject source was authored. Queue routing must be created or retrieved through a supported org workflow, then resolved by developer name (never a hard-coded queue ID). The later approval service/Flow must handle a missing queue as an actionable fault.
 - **Entitlement, Milestone, Knowledge, Data 360, Agentforce, Flow, LWC, reports, dashboards, layouts, record pages, and Path:** excluded by the bounded local-only foundation task. Deterministic Apex is documented separately in `docs/VALIDATION_BUILD_NOTES.md`.
-- **Observed_Telemetry__c and a Core Fallback provider:** intentionally absent. Native Data 360 is manual-only and a fallback is not approved.
+- **Observed_Telemetry__c and a Core Fallback provider:** added after the foundation phase as a synthetic-only, CMT-selected runtime fallback. Native Data 360 remains manual-only; see `docs/CORE_FALLBACK_RUNBOOK.md`.
 - **TrackingOps Blockers queue:** remains a manual boundary. The approval guard resolves only the `TrackingOps_Blockers` developer name, verifies Case support, and returns `QUEUE_MANUAL_SETUP_REQUIRED`; no uncertain Queue metadata was authored.
 
 ## Source assumptions needing an org validation later

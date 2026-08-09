@@ -2,7 +2,6 @@
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Version-controlled deterministic validation thresholds and governance configuration.</description>
     <label>TrackingOps Config</label>
-    <nameField><label>TrackingOps Config Name</label><type>Text</type></nameField>
     <pluralLabel>TrackingOps Configurations</pluralLabel>
     <visibility>Public</visibility>
 </CustomObject>

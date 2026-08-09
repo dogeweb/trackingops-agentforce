@@ -1,8 +1,13 @@
 # Data 360 native telemetry design
 
-> **Status: manual-only / unexecuted.** This is a local design, not generated
+> **Native Data 360 status: MANUAL-ONLY / UNVERIFIED.** This is a local design, not generated
 > Data 360 metadata or proof that any data was configured, ingested, mapped,
 > aggregated, queried, or consumed. Data 360 was formerly called Data Cloud.
+>
+> **Current runtime status: Core Fallback — DEPLOYED AND VERIFIED.** The
+> deterministic `CoreTelemetryProvider` consumes synthetic
+> `Observed_Telemetry__c` evidence. It is not Data 360 and does not validate this
+> proposed native extension.
 
 ## Actual capability evidence and boundary
 
@@ -36,8 +41,8 @@ implementation and customer Asset.
 
 | Logical key | Fixture value(s) | Proposed relationship target | Provider rule |
 |---|---|---|---|
-| `implementation_key` | `LCI-FY27-IMPLEMENTATION` | `Implementation__c.Source_Opportunity_Key__c` | Resolve to an `Implementation__c` ID at runtime; never store Salesforce IDs in fixture/DLO input. |
-| `asset_key` | `LCI-FY27-WEB-PROD`, `LCI-FY27-IOS-PROD`, `LCI-FY27-ANDROID-PROD` | `Asset.TrackingOps_Key__c` | Resolve to an Asset ID and verify that it belongs to the resolved implementation. |
+| `implementation_key` | `LCI-FY27-IMPLEMENTATION` | `Implementation__c.Telemetry_Key__c` | Resolve to an `Implementation__c` ID at runtime; never store Salesforce IDs in fixture/DLO input. |
+| `asset_key` | `LCI-FY27-WEB-PROD`, `LCI-FY27-IOS-PROD`, `LCI-FY27-ANDROID-PROD` | `Asset.Telemetry_Key__c` | Resolve to an Asset ID and verify that it belongs to the resolved implementation. |
 
 An unmapped, duplicated, or cross-implementation key is not eligible evidence.
 The future provider must return an explicit structured failure rather than bind it
@@ -75,15 +80,18 @@ null) plus four property rows for every `purchase_completed` group.
 | `observed_count` | Raw-row count in the group/window |
 | `last_seen_at` | Maximum `occurred_at` |
 | `source_last_received_at` | Maximum `received_at`; preserves source freshness boundary |
+| `evidence_at` | `last_seen_at` persisted to `Validation_Run__c.Evidence_At__c`; never substitute validation completion time or source receipt time |
 | `duplicate_rate_percent` | `(raw rows - distinct event_id) / raw rows × 100` |
 | `valid_property_rate_percent` | Valid values / raw rows × 100; `order_value` requires nonblank parseable decimal |
 | `data_type` | `String` or `Decimal` for property rows; null for event rows |
 | `external_evidence_id` | Stable aggregate identity containing batch/window/group dimensions |
 
-The provider reports `last_seen_at` to the existing DTO. Source freshness should be
-exposed in evidence/audit output using `source_last_received_at`; if it cannot be
-retrieved, the native provider must fail as insufficient/unavailable evidence, not
-silently treat event time as ingestion freshness.
+The provider persists `last_seen_at` as `Validation_Run__c.Evidence_At__c`, the
+authoritative observed-evidence timestamp used by the validation and go-live
+freshness controls. Source freshness remains separately exposed in evidence/audit
+output as `source_last_received_at`; if it cannot be retrieved, the native provider
+must fail as insufficient/unavailable evidence, not silently treat event time as
+ingestion freshness.
 
 ## Existing validator consumption contract
 
@@ -100,13 +108,17 @@ approved. It must:
    `dataType`; set `sourceType` exactly to `Data 360` and pass `external_evidence_id`.
 3. Return an empty list only for a successful query with no matching evidence. The
    current validator then produces `Insufficient Evidence`; it must not return Pass.
-4. Throw a named, actionable provider error for unavailable aggregate access,
+4. Persist `evidenceAt` from the aggregate's `last_seen_at` to
+   `Validation_Run__c.Evidence_At__c`; never use action completion time as evidence
+   freshness. Preserve `source_last_received_at` separately for source freshness.
+5. Throw a named, actionable provider error for unavailable aggregate access,
    authorization failure, unknown/ambiguous keys, missing required aggregate fields,
    query failure, or unsupported consumption path. Do not add a fake runtime
-   provider, a Core provider, or a fallback object as part of this design.
+   provider as part of this native extension design.
 
-`TelemetryEvidenceProviderFactory` remains manual-only and continues to return
-`DATA360_PROVIDER_MANUAL_ONLY` outside tests until this gate is completed.
+The deployed `TelemetryEvidenceProviderFactory` currently selects the verified
+synthetic `CoreTelemetryProvider`. Its native `Data360` branch remains manual-only
+and returns `DATA360_PROVIDER_MANUAL_ONLY` until this gate is completed.
 
 ## Freshness, latency, reload, and failure behavior
 

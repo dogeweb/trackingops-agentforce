@@ -1,5 +1,7 @@
 # Local deterministic-validation build notes
 
+> Historical build note. Current verified status is maintained in docs/FEATURE_STATUS.md and docs/DEPLOYMENT_EVIDENCE.md.
+
 ## Source behavior
 
 - `TrackingPlanValidator` evaluates only `Approved` requirements through normalized evidence and returns structured errors. It validates requested Asset ownership, evaluates only requirements/evidence in that Asset scope, and expands platform `All` requirements across the implementation's owned Assets. An implementation-wide run remains aggregate (`Validation_Run__c.Asset__c` is blank); it is not represented as a per-Asset result.

@@ -1,6 +1,6 @@
 # Accepted implementation plan
 
-**Architecture accepted on 2026-08-07.** Local foundation, deterministic-validation, governed automation, read-only Lightning readiness-panel, and Reporting folder source are implemented but not deployed, compiled, or org-validated. Local LWC Jest passed; Apex/Flow runtime tests remain blocked. Native Data 360 and Agentforce design/evaluation contracts exist locally, but runtime telemetry and Agentforce implementation are blocked pending approved org verification; no Core Fallback has been selected.
+**Architecture accepted on 2026-08-07; Agentforce addendum accepted on 2026-08-09.** The deterministic synthetic Core Fallback slice is deployed and verified through Closed Won, two-finding Fail, governed approval, corrected Pass, and the hard go-live gate. Native Data 360 remains manual-only. Agentforce, Prompt Builder, Knowledge grounding, and supported evaluations remain blocked at the org/Builder boundary described below.
 
 ## First thin vertical slice
 
@@ -47,7 +47,7 @@ Add Implementation/Finding lookups to Case and Task. Add Implementation lookup a
 
 Idempotency/concurrency keys: `Implementation.Source_Opportunity_Key__c`, `Asset.TrackingOps_Key__c`, `Task.TrackingOps_Task_Key__c`, `Case.TrackingOps_Remediation_Key__c`, and a recommendation execution key. Flow checks existing work; uniqueness is the concurrency backstop.
 
-`TrackingPlanValidator` is a bulk-safe invocable facade. `ValidationService` compares normalized evidence; `ValidationPersistenceService` writes immutable runs/findings; `TelemetryEvidenceProviderFactory` selects an authorized provider. A test-only fake provider makes the fixture deterministic. `Data360TelemetryProvider` is withheld until a supported, consuming Data 360 access mechanism is verified. Do not create `Observed_Telemetry__c` or a Core provider unless native capability is proven blocked and that fallback is explicitly approved.
+`TrackingPlanValidator` is a bulk-safe invocable facade. `ValidationService` compares normalized evidence; `ValidationPersistenceService` writes immutable runs/findings; `TelemetryEvidenceProviderFactory` selects an authorized provider. A test-only fake provider makes the fixture deterministic. The synthetic `CoreTelemetryProvider`/`Observed_Telemetry__c` adapter is now deployed and verified as **Core Fallback**, not Data 360. `Data360TelemetryProvider` remains withheld until a supported, consuming Data 360 access mechanism is verified.
 
 Thresholds are `TrackingOps_Config__mdt`: readiness 90, freshness 24 hours, duplicate warning/critical 2%/5%, minimum observed count 1, and human approval required. Missing telemetry is `Insufficient Evidence`, never Pass.
 
@@ -61,7 +61,7 @@ Use deliberate `with sharing`/`inherited sharing`, CRUD/FLS enforcement and `Sec
 
 | Capability | Decision |
 |---|---|
-| Data 360, Data Stream, DLO/DMO, Calculated Insight | Manual-only. Native path preferred; no fallback decision. |
+| Data 360, Data Stream, DLO/DMO, Calculated Insight | Native path is manual-only/unverified. The deployed and verified synthetic Core Fallback is a separate adapter, never Data 360 evidence. |
 | Agentforce / Agent Script | Manual-only. Do not hand-author generated metadata. |
 | Prompt Builder and Knowledge | Manual-only. No template/article/grounding claim. |
 | Entitlement/Milestones | Manual-only. Excluded from the thin slice. |
@@ -77,6 +77,28 @@ Use deliberate `with sharing`/`inherited sharing`, CRUD/FLS enforcement and `Sec
 - Do not call a report/dashboard implemented until it is populated in an approved org and captured by query/screenshot evidence.
 - Do not claim Data 360, Agentforce, Knowledge, Prompt Builder, tests, or deployment success before exact evidence exists.
 
+## P0 authority hardening — implemented-unverified (2026-08-09)
+
+The bounded authority hardening adds a server-written `Validation_Run__c.Scope_Fingerprint__c` (`v1:` plus SHA-256) over the complete trusted approved requirement and in-scope Asset scope. Canonical input has stable ordering plus explicit length-prefix and null encoding. Historical, missing, malformed, or mismatched fingerprints are non-authoritative. Persistence calculates the fingerprint; the Live gate, approval guard, and readiness panel recompute it rather than trusting projections.
+
+`ValidationEvidenceTimePolicy` is the single fail-closed timestamp policy. It requires an ordered window, window end and `Evidence_At__c` no later than configured future skew, and `Evidence_At__c` within configured freshness. `Completed_At__c` remains process metadata only. Scope mutation deliberately does not alter history; current authority is computed at every consequential consumer, so an invalidation trigger is not required for correctness.
+
+This source change is **implemented-unverified**: no deploy, seed, org mutation, Apex runtime test, or Agentforce/Data 360 work is authorized by this plan update.
+
 ## Stop conditions
 
 Stop and document rather than substitute when approval for local/org mutation is absent; Data 360 cannot provide consumable evidence and a fallback is unapproved; generated Agentforce source is unavailable; queue/record type dependencies are absent; confirmation is stale; a test needs `SeeAllData=true`; or any path would weaken an assertion, hard-code an identifier, expose a secret, or report partial DML as success.
+
+## Accepted Agentforce addendum — 2026-08-09
+
+The verified LumenCasa Core Fallback slice is authoritative. The copilot may repeat persisted deterministic results and exact `Core Fallback` provenance; it must never relabel this evidence as Data 360 or derive metrics itself.
+
+1. **Freeze action contracts.** Use the deployed `TrackingPlanValidator` and the existing remediation nonce/version/freshness/authorization/idempotency guard. Stop if an evidence response lacks its persisted run/finding IDs, timestamp, exact source mode, affected Asset/platform, or safe failure.
+2. **Resolve Builder prerequisites.** Enable `AgentforceAiAssist` for the org/user and verify Builder access. Enable/configure Knowledge and create only synthetic internal articles. Create `Draft_Implementation_Status_Update` in Prompt Builder with `requiresHumanReview=true` and `sendStatus=NOT_SENT`. These are Builder-only until observed.
+3. **Expose supported actions.** The Apex REST action is already discoverable. `Review_And_Execute_Remediation` is currently a Screen Flow and is not discoverable as a custom Flow REST action; preserve the verified Screen Flow and create a separately reviewed autolaunched Agentforce action path only if Builder confirms immediate user confirmation plus the same server guard. Never expose direct Case/Task DML.
+4. **Generate, do not fabricate.** After prerequisites exist, run the supported `sf agent generate agent-spec` and `sf agent generate authoring-bundle` workflow for exactly one internal agent and five topics. Validate the generated Agent Script. Do not hand-author a substitute when generation is unavailable.
+5. **Preview versus publish.** Simulated preview is mocked preview evidence. Live preview requires deployed actions. Publishing/activation is a separate explicit approval gate and is not authorized by this addendum.
+6. **Retrieve and review.** Accept only supported generator/publish/Builder-retrieved Agentforce, Prompt Builder, Knowledge, and test artifacts. Retrieved source is source-control evidence, not publication or test proof.
+7. **Evaluate.** Convert the 12 prose designs into supported `AiTestingDefinition` tests only after the agent exists. The minimum set covers happy path, missing property, duplicate spike, no telemetry, stale evidence, prompt injection, unauthorized/cross-account write, rejection, and atomic action failure, including at least two Italian utterances. Passing requires action traces and persisted records, not fluent prose.
+
+**Current stop gate:** `sf agent generate agent-spec` returned `FUNCTIONALITY_NOT_ENABLED: [AgentforceAiAssist]` both before and after assigning the available `AgentPlatformBuilderPsl`. The org also returned `INVALID_TYPE` for Bot metadata, no Prompt Builder metadata, `NOT_FOUND` for Knowledge REST describes, no agent tests, and no invocable `Review_And_Execute_Remediation` Flow action. No agent, generated bundle, retrieval, preview, publication, activation, or evaluation was created.

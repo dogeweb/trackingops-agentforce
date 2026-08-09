@@ -1,1 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?><CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Validation_Finding__c</fullName><description>Finding remediated by this task, when applicable.</description><label>Validation Finding</label><referenceTo>Validation_Finding__c</referenceTo><relationshipName>Tasks</relationshipName><type>Lookup</type></CustomField>

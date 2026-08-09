@@ -13,10 +13,11 @@ public inherited sharing class TrackingReadinessPanelController {
         @AuraEnabled public String state;
         @AuraEnabled public Decimal readinessScore;
         @AuraEnabled public String validationStatus;
+        @AuraEnabled public Datetime validationEvidenceAt;
         @AuraEnabled public Datetime validationCompletedAt;
-        @AuraEnabled public Long validationAgeMinutes;
-        @AuraEnabled public Integer criticalCount;
-        @AuraEnabled public Integer highCount;
+        @AuraEnabled public Long evidenceAgeMinutes;
+        @AuraEnabled public Integer criticalCount = 0;
+        @AuraEnabled public Integer highCount = 0;
         @AuraEnabled public String sourceMode;
         @AuraEnabled public String affectedPlatforms;
         @AuraEnabled public Id validationRunId;
@@ -48,8 +49,8 @@ public inherited sharing class TrackingReadinessPanelController {
             result.sourceMode = implementation.Telemetry_Mode__c;
             if (implementation.Latest_Validation_Run__c == null) return noValidation(result);
             List<Validation_Run__c> runs = [
-                SELECT Id, Overall_Status__c, Completed_At__c, Freshness_Minutes__c,
-                    Telemetry_Source__c, Execution_Id__c
+                SELECT Id, Overall_Status__c, Evidence_At__c, Completed_At__c, Freshness_Minutes__c,
+                    Telemetry_Source__c, Execution_Id__c, Window_Start__c, Window_End__c, Scope_Fingerprint__c
                 FROM Validation_Run__c
                 WHERE Id = :implementation.Latest_Validation_Run__c AND Implementation__c = :recordId
                 WITH USER_MODE
@@ -61,11 +62,12 @@ public inherited sharing class TrackingReadinessPanelController {
             Validation_Run__c run = runs[0];
             result.validationRunId = run.Id;
             result.validationStatus = run.Overall_Status__c;
+            result.validationEvidenceAt = run.Evidence_At__c;
             result.validationCompletedAt = run.Completed_At__c;
             result.executionId = run.Execution_Id__c;
             result.sourceMode = String.isBlank(run.Telemetry_Source__c) ? result.sourceMode : run.Telemetry_Source__c;
-            result.validationAgeMinutes = run.Completed_At__c == null ? null :
-                Math.max(0, (System.now().getTime() - run.Completed_At__c.getTime()) / 60000);
+            result.evidenceAgeMinutes = run.Evidence_At__c == null ? null :
+                Math.max(0L, (System.now().getTime() - run.Evidence_At__c.getTime()) / 60000);
 
             Set<String> platforms = new Set<String>();
             for (Validation_Finding__c finding : [
@@ -94,14 +96,19 @@ public inherited sharing class TrackingReadinessPanelController {
             result.affectedPlatforms = platforms.isEmpty() ? 'No affected platform recorded' : String.join(new List<String>(platforms), ', ');
             if (String.isBlank(result.nextAction)) result.nextAction = 'Review the stored validation result and findings.';
 
-            Boolean stale = isStale(run, result.validationAgeMinutes);
+            ValidationEvidenceTimePolicy.Assessment timeAssessment = ValidationEvidenceTimePolicy.assess(run.Window_Start__c, run.Window_End__c, run.Evidence_At__c);
+            Boolean scopeCurrent = TrackingScopeFingerprint.matchesCurrent(recordId, run.Scope_Fingerprint__c);
+            Boolean stale = !timeAssessment.valid;
             Boolean blocked = implementation.Health__c == 'Blocked' || result.criticalCount > 0 || result.highCount > 0;
-            result.state = stale ? 'STALE' : (blocked ? 'BLOCKED' : (run.Overall_Status__c == 'Pass' ? 'SUCCESS' : 'EMPTY'));
-            result.uncertainty = stale
-                ? 'The latest stored validation is older than the configured freshness window; revalidation is required.'
-                : 'This panel reports stored deterministic records only. It does not query local fixtures or invoke a telemetry provider.';
+            result.state = !scopeCurrent ? 'BLOCKED' : (stale ? 'STALE' : (blocked ? 'BLOCKED' : (run.Overall_Status__c == 'Pass' ? 'SUCCESS' : 'EMPTY')));
+            result.errorCode = !scopeCurrent ? 'SCOPE_REVALIDATION_REQUIRED' : (!timeAssessment.valid ? timeAssessment.code : null);
+            result.uncertainty = !scopeCurrent
+                ? 'The approved tracking scope changed after this validation; revalidation is required.'
+                : (stale ? 'The latest stored validation fails the configured evidence-time policy; revalidation is required.'
+                : 'This panel reports stored deterministic records only. It does not query local fixtures or invoke a telemetry provider.');
+            if (!scopeCurrent || stale) result.nextAction = 'Revalidate the current approved tracking scope before relying on this result.';
             return result;
-        } catch (Exception exception) {
+        } catch (Exception e) {
             return error('READINESS_DATA_UNAVAILABLE', 'Readiness evidence could not be read. Review access and stored validation records.');
         }
     }
@@ -115,14 +122,6 @@ public inherited sharing class TrackingReadinessPanelController {
         result.uncertainty = 'No stored validation run exists. Core Fallback records are not Data 360 evidence.';
         result.nextAction = 'Load approved synthetic Core Fallback telemetry or complete the approved native provider setup, then run deterministic validation.';
         return result;
-    }
-
-    private static Boolean isStale(Validation_Run__c run, Long ageMinutes) {
-        TrackingOps_Config__mdt config = TrackingOps_Config__mdt.getInstance('Default');
-        Decimal maximumAge = config == null || config.Validation_Freshness_Hours__c == null
-            ? null : config.Validation_Freshness_Hours__c * 60;
-        return run.Overall_Status__c == 'Insufficient Evidence' || run.Completed_At__c == null ||
-            (maximumAge != null && ageMinutes != null && ageMinutes > maximumAge);
     }
 
     private static PanelData error(String code, String message) {
@@ -144,10 +143,14 @@ public inherited sharing class TrackingReadinessPanelController {
              && Schema.sObjectType.Implementation__c.fields.Latest_Validation_Run__c.isAccessible()
             && Schema.sObjectType.Validation_Run__c.isAccessible()
             && Schema.sObjectType.Validation_Run__c.fields.Overall_Status__c.isAccessible()
+            && Schema.sObjectType.Validation_Run__c.fields.Evidence_At__c.isAccessible()
             && Schema.sObjectType.Validation_Run__c.fields.Completed_At__c.isAccessible()
             && Schema.sObjectType.Validation_Run__c.fields.Freshness_Minutes__c.isAccessible()
             && Schema.sObjectType.Validation_Run__c.fields.Telemetry_Source__c.isAccessible()
             && Schema.sObjectType.Validation_Run__c.fields.Execution_Id__c.isAccessible()
+            && Schema.sObjectType.Validation_Run__c.fields.Window_Start__c.isAccessible()
+            && Schema.sObjectType.Validation_Run__c.fields.Window_End__c.isAccessible()
+            && Schema.sObjectType.Validation_Run__c.fields.Scope_Fingerprint__c.isAccessible()
             && Schema.sObjectType.Validation_Finding__c.isAccessible()
             && Schema.sObjectType.Validation_Finding__c.fields.Severity__c.isAccessible()
             && Schema.sObjectType.Validation_Finding__c.fields.Type__c.isAccessible()

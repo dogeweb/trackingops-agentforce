@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TrackingOps_Telemetry_Key__c</fullName>
+    <description>Optional operator-provided synthetic telemetry stem. Closed Won handoff derives stable non-Salesforce-ID integration keys from this value when supplied.</description>
+    <label>TrackingOps Telemetry Key</label>
+    <length>80</length>
+    <type>Text</type>
+</CustomField>

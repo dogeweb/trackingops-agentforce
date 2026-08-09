@@ -1,1 +1,52 @@
-<?xml version="1.0" encoding="UTF-8"?><Flow xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>67.0</apiVersion><label>Reconcile TrackingOps Task Readiness</label><processType>AutoLaunchedFlow</processType><actionCalls><name>Reconcile_Only_Revalidation_State</name><label>Reconcile Only Revalidation State</label><locationX>176</locationX><locationY>100</locationY><actionName>TaskLifecycleService</actionName><actionType>apex</actionType><inputParameters><name>implementationId</name><value><elementReference>$Record.Implementation__c</elementReference></value></inputParameters></actionCalls><start><locationX>56</locationX><locationY>0</locationY><connector><targetReference>Reconcile_Only_Revalidation_State</targetReference></connector><object>Task</object><recordTriggerType>CreateAndUpdate</recordTriggerType><triggerType>RecordAfterSave</triggerType><filterFormula>NOT(ISBLANK({!$Record.Implementation__c}))</filterFormula></start><status>Active</status></Flow>
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Reconcile_Only_Revalidation_State</name>
+        <label>Reconcile Only Revalidation State</label>
+        <locationX>176</locationX>
+        <locationY>100</locationY>
+        <actionName>TaskLifecycleService</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <connector><targetReference>Did_Reconciliation_Commit</targetReference></connector>
+        <faultConnector><targetReference>Reconciliation_Technical_Fault</targetReference></faultConnector>
+        <inputParameters><name>implementationId</name><value><elementReference>implementationId</elementReference></value></inputParameters>
+        <outputParameters><assignToReference>reconciliationErrorCode</assignToReference><name>errorCode</name></outputParameters>
+    </actionCalls>
+    <assignments>
+        <name>Bind_Implementation_Id</name>
+        <label>Bind Implementation Id</label>
+        <locationX>56</locationX>
+        <locationY>100</locationY>
+        <assignmentItems>
+            <assignToReference>implementationId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>$Record.Implementation__c</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Reconcile_Only_Revalidation_State</targetReference></connector>
+    </assignments>
+    <decisions>
+        <name>Did_Reconciliation_Commit</name>
+        <label>Did Reconciliation Commit</label>
+        <locationX>336</locationX>
+        <locationY>100</locationY>
+        <defaultConnector><targetReference>Reconciliation_Result_Failure</targetReference></defaultConnector>
+        <defaultConnectorLabel>Reconciliation failed</defaultConnectorLabel>
+        <rules><name>Flags_Reconciled</name><conditionLogic>and</conditionLogic><conditions><leftValueReference>reconciliationErrorCode</leftValueReference><operator>IsNull</operator><rightValue><booleanValue>true</booleanValue></rightValue></conditions><label>Flags reconciled</label></rules>
+    </decisions>
+    <customErrors>
+        <name>Reconciliation_Result_Failure</name><label>TrackingOps Task Readiness Was Not Reconciled</label><locationX>496</locationX><locationY>160</locationY>
+        <customErrorMessages><errorMessage>Task completion was not committed because TrackingOps readiness flags could not be reconciled. Code: {!reconciliationErrorCode}. Correct access or implementation data and retry; do not rely on stale readiness flags.</errorMessage><isFieldError>false</isFieldError></customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Reconciliation_Technical_Fault</name><label>TrackingOps Task Readiness Technical Fault</label><locationX>336</locationX><locationY>220</locationY>
+        <customErrorMessages><errorMessage>Task completion was not committed because TrackingOps readiness reconciliation encountered a technical fault. Review Flow error details; do not rely on stale readiness flags.</errorMessage><isFieldError>false</isFieldError></customErrorMessages>
+    </customErrors>
+    <apiVersion>67.0</apiVersion>
+    <label>Reconcile TrackingOps Task Readiness</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start><locationX>56</locationX><locationY>0</locationY><connector><targetReference>Bind_Implementation_Id</targetReference></connector><object>Task</object><recordTriggerType>CreateAndUpdate</recordTriggerType><triggerType>RecordAfterSave</triggerType><filters><field>Implementation__c</field><operator>IsNull</operator><value><booleanValue>false</booleanValue></value></filters><filters><field>TrackingOps_Task_Key__c</field><operator>IsNull</operator><value><booleanValue>false</booleanValue></value></filters></start>
+    <status>Active</status>
+    <variables><name>implementationId</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>
+    <variables><name>reconciliationErrorCode</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>
+</Flow>

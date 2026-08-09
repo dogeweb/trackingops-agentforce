@@ -4,7 +4,7 @@
         <name>Create_TrackingOps_Handoff</name>
         <label>Create TrackingOps Handoff</label>
         <locationX>176</locationX><locationY>146</locationY>
-        <actionName>ClosedWonHandoffService</actionName><actionType>apex</actionType>
+        <actionName>ClosedWonHandoffService</actionName><actionType>apex</actionType><flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <connector><targetReference>Did_Handoff_Succeed</targetReference></connector>
         <faultConnector><targetReference>Handoff_Fault</targetReference></faultConnector>
         <inputParameters><name>opportunityId</name><value><elementReference>$Record.Id</elementReference></value></inputParameters>
@@ -12,10 +12,6 @@
         <outputParameters><assignToReference>handoffErrorCode</assignToReference><name>errorCode</name></outputParameters>
         <outputParameters><assignToReference>handoffErrorMessage</assignToReference><name>errorMessage</name></outputParameters>
     </actionCalls>
-    <customErrors>
-        <name>Handoff_Fault</name><label>TrackingOps Handoff Failed</label><locationX>424</locationX><locationY>242</locationY>
-        <customErrorMessages><errorMessage>TrackingOps onboarding handoff failed. Review the flow error details and resolve the Opportunity, product scope, or access issue before retrying.</errorMessage><isFieldError>false</isFieldError></customErrorMessages>
-    </customErrors>
     <decisions>
         <name>Did_Handoff_Succeed</name><label>Did Handoff Succeed</label><locationX>424</locationX><locationY>146</locationY>
         <defaultConnector><targetReference>Handoff_Result_Failure</targetReference></defaultConnector><defaultConnectorLabel>Result failure</defaultConnectorLabel>
@@ -28,6 +24,10 @@
     <customErrors>
         <name>Handoff_Result_Failure</name><label>TrackingOps Handoff Did Not Commit</label><locationX>688</locationX><locationY>206</locationY>
         <customErrorMessages><errorMessage>TrackingOps onboarding handoff did not commit. Code: {!handoffErrorCode}. Details: {!handoffErrorMessage}</errorMessage><isFieldError>false</isFieldError></customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Handoff_Fault</name><label>TrackingOps Handoff Failed</label><locationX>424</locationX><locationY>242</locationY>
+        <customErrorMessages><errorMessage>TrackingOps onboarding handoff failed. Review the flow error details and resolve the Opportunity, product scope, or access issue before retrying.</errorMessage><isFieldError>false</isFieldError></customErrorMessages>
     </customErrors>
     <apiVersion>67.0</apiVersion>
     <interviewLabel>Closed Won TrackingOps Handoff {!$Flow.CurrentDateTime}</interviewLabel>

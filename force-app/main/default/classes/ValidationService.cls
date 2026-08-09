@@ -6,7 +6,7 @@ public inherited sharing class ValidationService {
         public Datetime windowStart; public Datetime windowEnd; public Datetime completedAt; public Datetime evidenceAt;
         public String overallStatus; public Decimal readinessScore; public Integer criticalFindings; public Integer findingCount;
         public Decimal coveragePercent; public Decimal duplicateRate; public Decimal freshnessMinutes; public String telemetrySource;
-        public String externalEvidenceIds; public List<FindingDraft> findings = new List<FindingDraft>();
+        public String externalEvidenceIds; public String scopeFingerprint; public List<FindingDraft> findings = new List<FindingDraft>();
     }
     public class FindingDraft {
         public Id requirementId; public Id assetId; public String type; public String severity;
@@ -39,26 +39,24 @@ public inherited sharing class ValidationService {
         }
         TrackingOps_Config__mdt config = TrackingOps_Config__mdt.getInstance('Default');
         if (config == null) throw new ValidationException('CONFIGURATION_UNAVAILABLE: TrackingOps_Config__mdt.Default is required.');
-        for (TrackingPlanValidator.ValidationRequest request : requests) {
-            if (request.windowStart == null || request.windowEnd == null || request.windowStart > request.windowEnd) {
-                throw new ValidationException('WINDOW_INVALID: Each validation request requires an ordered start and end window.');
-            }
-        }
         List<TelemetryEvidence> supplied = provider.getEvidence(requests);
         Map<Id, List<TelemetryEvidence>> evidenceByImplementation = new Map<Id, List<TelemetryEvidence>>();
         for (TelemetryEvidence item : supplied == null ? new List<TelemetryEvidence>() : supplied) if (item != null && item.implementationId != null && implementationIds.contains(item.implementationId) && assetsById.containsKey(item.assetId) && assetsById.get(item.assetId).Implementation__c == item.implementationId) {
             if (!evidenceByImplementation.containsKey(item.implementationId)) evidenceByImplementation.put(item.implementationId, new List<TelemetryEvidence>());
             evidenceByImplementation.get(item.implementationId).add(item);
         }
+        Map<Id, String> scopeFingerprints = TrackingScopeFingerprint.forImplementations(implementationIds);
         List<Evaluation> results = new List<Evaluation>();
-        for (TrackingPlanValidator.ValidationRequest request : requests) results.add(evaluateOne(request, requirementsByImplementation.get(request.implementationId), assetsByImplementation.get(request.implementationId), evidenceByImplementation.get(request.implementationId), config));
+        for (TrackingPlanValidator.ValidationRequest request : requests) results.add(evaluateOne(request, requirementsByImplementation.get(request.implementationId), assetsByImplementation.get(request.implementationId), evidenceByImplementation.get(request.implementationId), config, scopeFingerprints.get(request.implementationId)));
         return results;
     }
 
-    private static Evaluation evaluateOne(TrackingPlanValidator.ValidationRequest request, List<Tracking_Requirement__c> requirements, List<Asset> assets, List<TelemetryEvidence> evidence, TrackingOps_Config__mdt config) {
+    private static Evaluation evaluateOne(TrackingPlanValidator.ValidationRequest request, List<Tracking_Requirement__c> requirements, List<Asset> assets, List<TelemetryEvidence> evidence, TrackingOps_Config__mdt config, String scopeFingerprint) {
         Evaluation result = new Evaluation(); result.implementationId = request.implementationId; result.assetId = request.assetId; result.executionId = String.isBlank(request.executionId) ? generatedExecutionId() : request.executionId; result.windowStart = request.windowStart; result.windowEnd = request.windowEnd; result.completedAt = System.now();
         requirements = requirements == null ? new List<Tracking_Requirement__c>() : requirements; assets = assets == null ? new List<Asset>() : assets; evidence = filterEvidence(evidence, request.assetId, request.windowStart, request.windowEnd);
-        result.telemetrySource = sourceFor(evidence); result.evidenceAt = latestEvidenceAt(evidence); result.externalEvidenceIds = externalIds(evidence);
+        result.telemetrySource = sourceFor(evidence); result.evidenceAt = latestEvidenceAt(evidence); result.externalEvidenceIds = externalIds(evidence); result.scopeFingerprint = scopeFingerprint;
+        ValidationEvidenceTimePolicy.Assessment timeAssessment = ValidationEvidenceTimePolicy.assess(request.windowStart, request.windowEnd, result.evidenceAt);
+        if (!timeAssessment.valid) { addFinding(result, null, request.assetId, 'Insufficient Evidence', 'High', timeAssessment.code + ': ' + timeAssessment.message, 'Time-invalid telemetry cannot establish readiness.', 'Correct the evidence window or timestamp and revalidate.', 1); result.coveragePercent = 0; result.readinessScore = 0; result.duplicateRate = 0; result.freshnessMinutes = 0; result.findingCount = 1; result.criticalFindings = 0; result.overallStatus = 'Insufficient Evidence'; return result; }
         Integer requiredCount = 0; Integer satisfiedCount = 0; Decimal highestDuplicateRate = 0; Decimal oldestFreshness = 0;
         List<ScopedRequirement> scoped = scopeRequirements(requirements, assets, request.assetId);
         if (scoped.isEmpty()) addFinding(result, null, request.assetId, 'Insufficient Evidence', 'High', 'No approved tracking requirements apply to the requested implementation scope.', 'The approved tracking contract is unavailable for this scope.', 'Approve and scope the tracking plan before validation.', 1);
@@ -74,6 +72,9 @@ public inherited sharing class ValidationService {
         }
         result.coveragePercent = requiredCount == 0 ? 0 : (Decimal.valueOf(satisfiedCount) * 100) / requiredCount; result.readinessScore = result.coveragePercent.setScale(0); result.duplicateRate = highestDuplicateRate; result.freshnessMinutes = oldestFreshness; result.findingCount = result.findings.size(); result.criticalFindings = 0;
         Boolean insufficient = evidence.isEmpty(); Boolean blocking = false; for (FindingDraft finding : result.findings) { if (finding.severity == 'Critical') result.criticalFindings++; if (finding.type == 'Insufficient Evidence') insufficient = true; if (finding.severity == 'Critical' || finding.severity == 'High') blocking = true; }
+        // A stale, missing, duplicate, or otherwise blocking requirement cannot retain
+        // partial readiness from unrelated requirements. It is not go-live evidence.
+        if (insufficient || blocking) result.readinessScore = 0;
         result.overallStatus = insufficient ? 'Insufficient Evidence' : (blocking ? 'Fail' : (result.findings.isEmpty() ? 'Pass' : 'Warning'));
         return result;
     }

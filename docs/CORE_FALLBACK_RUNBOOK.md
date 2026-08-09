@@ -1,33 +1,20 @@
-# Core Fallback runbook (synthetic-only)
+# Core Fallback runbook
 
-`Telemetry_Provider_Config__mdt.Active` selects `CoreFallback`. This is a local source decision for a runnable synthetic demo; it is **not** Data 360 (formerly Data Cloud) and no telemetry has been seeded or deployed by this change.
+> **Status: FALLBACK and DEPLOYED AND VERIFIED.** The active provider is `CoreFallback`; runtime records use `Telemetry_Source__c = Core Fallback`. This is not Data 360. Native Data 360 is **MANUAL-ONLY / UNVERIFIED**.
 
-## Controlled data contract
+## Contract
 
-Create `Observed_Telemetry__c` records only after an approved deployment and seed action. Every row must contain:
+`Observed_Telemetry__c` rows are synthetic and scoped to the matching Implementation and Asset. They carry event/property, count, last-seen timestamp, duplicate rate, valid-property rate, provider/provenance, stable evidence ID, and integrity hash. The validator rejects mismatched or untrusted rows and returns `Insufficient Evidence`, never Pass.
 
-- the target `Implementation__c` and its matching `Asset__c`;
-- event/property, observed count, last-seen timestamp, duplicate rate, valid-property rate, and optional data type;
-- `Provider__c = CoreFallback`, synthetic-only provenance text, and a stable external evidence ID;
-- `Evidence_Hash__c`, computed as upper-case SHA-256 hexadecimal over these pipe-separated values in this exact order:
+`Evidence_At__c` comes from observed evidence and controls freshness. `Completed_At__c` records process completion and is not a freshness substitute.
 
-```text
-ImplementationId|AssetId|EventName|PropertyName|DataType|ObservedCount|LastSeenAt|DuplicateRate|ValidPropertyRate|CoreFallback|Provenance|ExternalEvidenceId
-```
+## Runtime boundaries
 
-The Apex provider rejects rows with a blank/mismatched provider, provenance, or hash. It also scopes every accepted row to the requested implementation, Asset (when supplied), and validation window. Missing or rejected evidence produces `Insufficient Evidence`, never `Pass`.
+- The provider is selected through configuration and is Core Fallback in the verified runtime.
+- The readiness panel reads the authoritative latest validation and is read-only.
+- Approved remediation requires the server-created snapshot, current evidence, scope, permission, queue/record type, and idempotency checks.
+- A remediation Task completion alone does not validate or launch.
 
-## Runtime and remediation boundaries
+## Native extension boundary
 
-- `Data360` remains manual-only in `TelemetryEvidenceProviderFactory`; selecting it returns `DATA360_PROVIDER_MANUAL_ONLY`.
-- Load only deterministic synthetic fixtures. Do not use production or customer telemetry.
-- Run the deterministic validator with an explicit start/end window and persist the result before any remediation review.
-- The readiness panel reads only the implementation's authoritative `Latest_Validation_Run__c`; it does not invoke a provider or expose a write action.
-- A server-created recommendation snapshot, nonce, version, latest run, evidence hash, custom permission, queue, record type, and USER_MODE business-object checks are required before approved remediation can create work.
-
-## Required org setup after approval
-
-1. Deploy this source and validate the provider config record is active.
-2. Assign the least-privilege permission sets; do not grant users create/edit rights to recommendation audit fields.
-3. Configure the `TrackingOps_Blockers` queue and confirm the `Implementation_Blocker` Case record type.
-4. Seed the synthetic fixtures using the exact hash algorithm above, run validation, and capture the resulting run IDs as evidence.
+No native stream, DLO, DMO, calculated insight, relationship, or native provider query is verified. Follow `docs/DATA360_NATIVE_DESIGN.md` only as a manual future design. Never relabel fallback UI, tests, or runs as Data 360.

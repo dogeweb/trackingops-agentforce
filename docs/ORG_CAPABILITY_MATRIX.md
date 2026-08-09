@@ -1,33 +1,22 @@
 # Salesforce org capability matrix
 
-Statuses: **verified** = a non-mutating org/CLI capability call succeeded; **unavailable** = a required local/project prerequisite is absent; **manual-only** = enabling/configuring or exercising the capability requires a permitted org/UI write and has not been inferred; **fallback-required** = native capability was proven unavailable; **unknown** = no reliable evidence. This is a capability matrix, not implementation evidence.
+| Capability | Status | Verified boundary |
+|---|---|---|
+| Salesforce DX project/deployment | DEPLOYED AND VERIFIED | Full validation 194/194; exact quick deploy 194/194 |
+| Closed Won Flow | DEPLOYED AND VERIFIED | Runtime created one Implementation, three Assets, and six onboarding Tasks; replay idempotent |
+| Apex deterministic validation | DEPLOYED AND VERIFIED | Core Fallback Fail and corrected Pass replay; immutable scope fingerprint, shared timestamp policy, and hard gate enforced |
+| Case/Queue/Task remediation | DEPLOYED AND VERIFIED | One approved, idempotent `Implementation_Blocker` Case routed to `TrackingOps_Remediation` and one remediation Task |
+| Permission Sets, CRUD/FLS, server ownership | DEPLOYED AND VERIFIED | Final 39-test run covers forged writes, future evidence/window, scope mutation/revalidation, Asset mutation, immutable fingerprint, and 200-request bulk behavior |
+| LWC readiness panel | DEPLOYED AND VERIFIED | Deployed read-only panel recomputes current scope; Jest passed 1 suite/12 tests |
+| Reports/Dashboards metadata | DEPLOYED AND VERIFIED | Metadata deployed; populated rendered output not manually captured |
+| CoreTelemetryProvider / Observed_Telemetry__c | FALLBACK | Synthetic Core Fallback runtime is deployed and verified |
+| Native Data 360 | MANUAL-ONLY | Design exists; native stream, DLO, DMO, insight, and provider consumption unverified |
+| Agentforce Builder / Agent Script | UNAVAILABLE | Supported generation returned `FUNCTIONALITY_NOT_ENABLED: [AgentforceAiAssist]`; no agent source exists |
+| Agentforce testing | UNAVAILABLE | No agent and no supported test definitions |
+| Prompt Builder | MANUAL-ONLY | No verified template, activation, or action |
+| Salesforce Knowledge | UNAVAILABLE | Knowledge configuration/grounding unavailable |
+| Entitlement/Milestones | MANUAL-ONLY | Standard capability unconfigured |
+| Interactive Screen Flow/screenshots | MANUAL-ONLY | Metadata and server guard deployed/tested through services; interactive interview not manually captured |
+| Custom Lightning Type, Omni-Channel, Experience Cloud, Slack/MCP | PLANNED | Stretch only |
 
-| Capability | Status | Evidence | Manual/setup boundary | Fallback/decision |
-|---|---|---|---|---|
-| Agentforce Builder | manual-only | Agentforce PSLs and `AiAgent` / `EinsteinAgentSettings` Tooling entities are visible; local manual spec exists | Builder access, assigned permissions, agent creation, and activation were not exercised | Do not claim an agent exists; verify in Builder after approval |
-| Agentforce DX / Agent Script | manual-only | CLI 2.146.3 help confirms supported generate/validate/create/publish lifecycle; local build notes record it | Generation/validation require org access; supported generated/retrieved source and a permitted create/retrieve cycle are required | Do not hand-author generated source |
-| Agentforce testing | verified | `sf agent test list --target-org … --json` succeeded and returned an empty list; CLI help confirms supported create/run lifecycle | 12 local prose scenarios are not test metadata; agent/tests do not exist | Create supported evaluations only after agent creation is approved |
-| Prompt Builder | manual-only | Einstein Prompt Templates PSL and `GenAiPromptTemplate*` Tooling entities are visible; local bounded template contracts exist | Prompt Builder access, template creation, activation, and action wiring are unverified | No template may be claimed yet |
-| Salesforce Knowledge | manual-only | `KnowledgeArticleVersion` is visible to Tooling API; REST describe returned `NOT_FOUND` | Confirm Knowledge enablement, article record type/channel, and author permissions in Setup | Do not claim Knowledge grounding yet |
-| Data 360 enabled | manual-only | Data Cloud PSL and `MktDataLakeObject`, `MktDataLakeMapping`, and `MktCalculatedInsight*` entities are visible; local design only in `docs/DATA360_NATIVE_DESIGN.md` | Verify Data 360 provisioning, user permission, and workspace/UI access before native build | Core fallback is not yet authorized; decide only after native verification |
-| Data Stream | manual-only | `DataStream` / `DataStreamDefinition` entities are visible; proposed synthetic CSV inputs are local and marked not ingested | Create/configure a synthetic stream only after approval | Document native source-to-DLO steps; no native ingestion claim |
-| DLO/DMO mapping | manual-only | `MktDataLakeObject` and `MktDataLakeMapping` entities are visible; local field/key contract exists | Mapping, relationship key, and DMO access require setup verification | No fallback decision yet |
-| Calculated Insight / Data Graph | manual-only | `MktCalculatedInsight*` entities are visible; local aggregate and provider contract exists | Confirm calculated-insight/data-graph creation and consumable output | Use deterministic Core Fallback only if native path is blocked with evidence |
-| Asset | verified | Tooling entity exists; REST describe reports createable, updateable, queryable | TrackingOps Assets are not configured | Required standard object |
-| Case / Queue | verified | Case REST describe reports createable, updateable, queryable; Queue group query succeeded (zero configured queues) | Create Case record type and queue only after approval | Required standard pattern |
-| Entitlement / Milestones | manual-only | Entitlement REST describe reports createable, updateable, queryable; `MilestoneType` Tooling entity exists | Entitlement process, milestone, and Case linkage remain unconfigured | Precisely document manual boundary if it cannot be configured |
-| Flow | verified | Flow Tooling API query succeeded; local Closed Won and remediation Flow source exists | Builder/deploy validation, action binding, fault rendering, and runtime execution remain unverified | Required; do not treat local conversion as Flow validation |
-| Apex | verified | ApexClass Tooling API query succeeded; `sf apex run test --help` is available | No project classes/tests exist | Required |
-| LWC / Lightning Type | verified | LightningComponentBundle Tooling API query succeeded; local `trackingReadinessPanel` source and Jest tests exist; `sf lightning dev component --help` is installed | Component compilation, record-page placement, Jest, accessibility, and Lightning Type support remain unverified; Lightning Type remains P1 | Build panel source is read-only; no external UI or telemetry fallback |
-| Reports / Dashboards | verified | Report and Dashboard Tooling entities are visible; local TrackingOps report folder and KPI composition manifest exist | Reportability, custom report types, generated report/dashboard metadata, and populated results remain unverified | Create/retrieve known-good definitions only after approved schema/runtime verification |
-| Test-only injected telemetry provider | verified (source design) | Local Apex interface/factory and test fake exist; the non-test factory returns `DATA360_PROVIDER_MANUAL_ONLY` | Apex compilation and test execution require approved deployment | Not a Data 360 or Core Fallback claim |
-| Local Salesforce DX source framework | verified | Root `sfdx-project.json` has default `force-app` and source API 67.0; `sf project list ignored --json` succeeded | No deployable TrackingOps metadata exists yet | Does not establish Agentforce DX source support |
-
-## Evidence limits
-
-- The target is a connected Developer Edition at API 67.0; org alias, username, ID, and URL are redacted.
-- A visible PSL or metadata entity proves only that the endpoint is exposed to this user. It does **not** prove a feature is configured, permitted for the intended users, operational, or deployable.
-- The attempted REST describes for `KnowledgeArticleVersion`, `DataLakeObject`, and `GenAiPromptTemplate` returned `NOT_FOUND`; the relevant Tooling entities above are the only Phase 0 evidence for those features.
-- No Data 360 fallback is selected until an approved native configuration check establishes a real blocker.
-- Verified standard platform capability never means TrackingOps metadata, data, reports, or runtime behavior is deployed.
-- Local foundation source contains a Case record type but intentionally no queue metadata; `docs/FOUNDATION_BUILD_NOTES.md` records the manual/supported-workflow routing boundary.
+Visible licenses or metadata entities are not treated as configured feature evidence. The Core Fallback and native Data 360 paths remain explicitly separate.

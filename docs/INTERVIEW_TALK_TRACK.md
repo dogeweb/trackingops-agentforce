@@ -10,11 +10,11 @@ Use the standard Opportunity-to-Asset/Case/Knowledge operating model, then add o
 
 ## Why Agentforce
 
-Agentforce explains grounded evidence, retrieves approved guidance, drafts bounded updates, and orchestrates approved work. It does not calculate readiness or approve go-live.
+The intended extension is a bounded internal copilot that explains grounded evidence, retrieves approved guidance, drafts bounded updates, and orchestrates approved work. It does not calculate readiness or approve go-live. In this release Agentforce is **UNAVAILABLE** because generation returned `FUNCTIONALITY_NOT_ENABLED: [AgentforceAiAssist]`; the three-minute executable demo uses the verified Core Fallback flow instead.
 
 ## Why Data 360
 
-The relevant signal is telemetry evidence: Data Stream, DLO/DMO mapping, freshness/coverage/duplicate insights, and consumption by validation/Agentforce. Person-level identity resolution is intentionally excluded.
+The future native signal is telemetry evidence: Data Stream, DLO/DMO mapping, freshness/coverage/duplicate insights, and consumption by validation/Agentforce. Native Data 360 is **MANUAL-ONLY/UNVERIFIED** here, so the runtime demo uses the explicitly labeled Core Fallback. Person-level identity resolution is intentionally excluded.
 
 ## Safety
 

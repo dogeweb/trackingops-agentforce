@@ -35,7 +35,7 @@
                         <dd>{panel.validationStatus}</dd>
                     </div>
                     <div class="slds-item slds-m-right_large">
-                        <dt class="slds-text-title">Validation age</dt>
+                        <dt class="slds-text-title">Evidence age</dt>
                         <dd>{validationAge}</dd>
                     </div>
                     <div class="slds-item slds-m-right_large">
@@ -64,6 +64,7 @@
                     <dl class="slds-list_horizontal slds-wrap">
                         <div class="slds-item slds-m-right_large"><dt>Validation run ID</dt><dd>{panel.validationRunId}</dd></div>
                         <div class="slds-item slds-m-right_large"><dt>Execution ID</dt><dd>{panel.executionId}</dd></div>
+                        <div class="slds-item slds-m-right_large"><dt>Evidence observed</dt><dd><lightning-formatted-date-time value={panel.validationEvidenceAt}></lightning-formatted-date-time></dd></div>
                         <div class="slds-item"><dt>Completed</dt><dd><lightning-formatted-date-time value={panel.validationCompletedAt}></lightning-formatted-date-time></dd></div>
                     </dl>
                 </section>
@@ -91,6 +92,15 @@
                     <h2 id="next-action-heading" class="slds-text-heading_small">Recommended next action</h2>
                     <p>{panel.nextAction}</p>
                     <p class="slds-text-body_small slds-m-top_x-small">Uncertainty: {panel.uncertainty}</p>
+                    <template lwc:if={hasActionableFinding}>
+                        <lightning-button class="slds-m-top_small" label="Review remediation" title="Review remediation for the first current open Critical or High finding" onclick={launchRemediationReview}></lightning-button>
+                    </template>
+                    <template lwc:if={hasFlowMessage}>
+                        <section class={flowMessageClass} role="status">{flowMessage}</section>
+                    </template>
+                    <template lwc:if={isFlowOpen}>
+                        <lightning-flow flow-api-name="Review_And_Execute_Remediation" flow-input-variables={flowInputs} onstatuschange={handleFlowStatusChange}></lightning-flow>
+                    </template>
                 </section>
             </template>
 

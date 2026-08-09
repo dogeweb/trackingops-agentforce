@@ -2,6 +2,7 @@
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Auditable human decision and execution outcome for a proposed remediation.</description>
     <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
     <label>Agent Recommendation</label>
     <nameField><label>Agent Recommendation Name</label><type>Text</type></nameField>
     <pluralLabel>Agent Recommendations</pluralLabel>

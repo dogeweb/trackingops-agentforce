@@ -9,7 +9,7 @@ public inherited sharing class CoreTelemetryProvider implements TelemetryEvidenc
             throw new TelemetryEvidenceProviderFactory.ProviderUnavailableException('ACCESS_DENIED: Core Fallback telemetry is not readable.');
         }
         Set<Id> implementationIds = new Set<Id>(); Datetime earliest; Datetime latest;
-        for (TrackingPlanValidator.ValidationRequest request : requests) {
+        for (TrackingPlanValidator.ValidationRequest request : requests == null ? new List<TrackingPlanValidator.ValidationRequest>() : requests) {
             if (request == null || request.implementationId == null || request.windowStart == null || request.windowEnd == null) continue;
             implementationIds.add(request.implementationId);
             if (earliest == null || request.windowStart < earliest) earliest = request.windowStart;
@@ -32,19 +32,26 @@ public inherited sharing class CoreTelemetryProvider implements TelemetryEvidenc
     }
 
     /** Stable integrity value for synthetic fallback fixtures; never represents Data 360 provenance. */
-    @TestVisible static String evidenceHash(Observed_Telemetry__c source) {
+    public static String evidenceHash(Observed_Telemetry__c source) {
+        if (source == null) return null;
         String material = String.join(new List<String>{
-            String.valueOf(source.Implementation__c), String.valueOf(source.Asset__c), source.Event_Name__c,
-            source.Property_Name__c, source.Data_Type__c, String.valueOf(source.Observed_Count__c),
-            String.valueOf(source.Last_Seen_At__c), String.valueOf(source.Duplicate_Rate__c),
-            String.valueOf(source.Valid_Property_Rate__c), source.Provider__c, source.Provenance__c,
-            source.External_Evidence_Id__c
+            canonicalText(String.valueOf(source.Implementation__c)), canonicalText(String.valueOf(source.Asset__c)), canonicalText(source.Event_Name__c),
+            canonicalText(source.Property_Name__c), canonicalText(source.Data_Type__c), canonicalText(decimalValue(source.Observed_Count__c, 0)),
+            canonicalText(datetimeValue(source.Last_Seen_At__c)), canonicalText(decimalValue(source.Duplicate_Rate__c, 2)),
+            canonicalText(decimalValue(source.Valid_Property_Rate__c, 2)), canonicalText(source.Provider__c), canonicalText(source.Provenance__c),
+            canonicalText(source.External_Evidence_Id__c)
         }, '|');
         return EncodingUtil.convertToHex(Crypto.generateDigest('SHA-256', Blob.valueOf(material)));
     }
 
+    // Custom DateTime values persist at second precision. Decimal scales match the
+    // field definitions, so a hash created before insert is stable after query.
+    private static String datetimeValue(Datetime value) { return value == null ? null : String.valueOf(value.getTime() / 1000); }
+    private static String decimalValue(Decimal value, Integer scale) { return value == null ? null : String.valueOf(value.setScale(scale)); }
+    private static String canonicalText(String value) { return value == null ? '-1:' : String.valueOf(value.length()) + ':' + value; }
+
     private static Boolean matchesRequestScope(Observed_Telemetry__c source, List<TrackingPlanValidator.ValidationRequest> requests) {
-        for (TrackingPlanValidator.ValidationRequest request : requests) {
+        for (TrackingPlanValidator.ValidationRequest request : requests == null ? new List<TrackingPlanValidator.ValidationRequest>() : requests) {
             if (request != null && request.implementationId == source.Implementation__c &&
                 (request.assetId == null || request.assetId == source.Asset__c) &&
                 source.Last_Seen_At__c >= request.windowStart && source.Last_Seen_At__c <= request.windowEnd) return true;

@@ -1,17 +1,24 @@
 # Screenshot and recording checklist
 
-Capture only after the feature is verified and redact org/user identifiers.
+Status: **MANUAL-ONLY**. No interactive UI/Flow interview or populated dashboard screenshots have been captured. Capture only synthetic data and redact usernames, org IDs, URLs, and unnecessary record IDs.
 
-- Account and stakeholder Contacts
-- Opportunity with Products before/after Closed Won
-- Flow-created Implementation, Path, Assets, and Tasks
-- TrackingOps Console and readiness panel
-- Initial validation with two findings
-- Agentforce grounded explanation
-- explicit approval card/Screen Flow
-- routed blocker Case, Task, and recommendation audit
-- Data 360 Data Stream/DLO/DMO/insight or visibly labelled fallback
-- corrected validation and passing gate
-- executive Dashboard
-- Apex/LWC/Agentforce tests and Code Analyzer
-- capability matrix and release verdict
+## Executable core capture
+
+- Account, stakeholders, Opportunity, and Web/Mobile products.
+- Closed Won result with exactly one Implementation, three Assets, five requirements, and six onboarding Tasks.
+- Core Fallback validation showing 71.43% and the two intended findings.
+- Rejected premature Live attempt.
+- Screen Flow entry and approval outcome, clearly labeled as a manual capture still pending.
+- Routed `Implementation_Blocker` Case, remediation Task, and recommendation audit.
+- Corrected Core Fallback Pass at 100%, Resolved findings, and final Live/On Track state.
+- Reports/dashboard metadata or a populated rendered dashboard only after manually verifying it.
+
+## Do not capture as completed
+
+- Agentforce grounded explanation or Agentforce tests.
+- Native Data 360 stream, DLO/DMO, insight, or runtime consumption.
+- Knowledge grounding, Prompt Builder activation, Entitlements, or Milestones.
+
+## Evidence hygiene
+
+Pair every image with its status from `docs/FEATURE_STATUS.md`. Do not publish synthetic record IDs unless they are necessary and redacted elsewhere.

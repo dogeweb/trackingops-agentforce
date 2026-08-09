@@ -1,6 +1,6 @@
 # Tracking Implementation Copilot manual build specification
 
-> **Status: non-deployable local design only.** No agent, topic, action, Prompt Builder template, Knowledge article, generated Agentforce source, publication, or Agentforce test exists. This specification must be implemented later through an approved, supported Builder/Agentforce DX workflow.
+> **Status: executable manual specification, blocked before supported generation.** No agent, topic, wired action, Prompt Builder template, Knowledge article, generated Agentforce source, publication, or Agentforce test exists. On 2026-08-09 the supported generator returned `FUNCTIONALITY_NOT_ENABLED: [AgentforceAiAssist]`; no substitute metadata was authored.
 
 ## One-agent boundary
 
@@ -48,7 +48,7 @@ Every evidence-bearing answer must distinguish **observed facts**, **determinist
 | `executionId` | Repeat the deterministic action's correlation/execution ID when returned. |
 | `findingIds` | Return persisted `Validation_Finding__c` IDs used in the answer. Draft/in-memory findings must be labeled unpersisted and must not be assigned fake IDs. |
 | `evidenceTimestamp` | Use the validation completion/window/last-seen timestamp actually returned or stored; identify which timestamp it is. |
-| `evidenceSource` | Use the exact verified source mode, such as `Data 360`; never relabel test-only fixtures or local CSV as runtime evidence. `Core Fallback` is forbidden until separately approved and implemented. |
+| `evidenceSource` | Use the exact verified source mode. The current synthetic runtime source is `Core Fallback`; never relabel it as Data 360. Name `Data 360` only after separate native runtime evidence exists. |
 | `assetId` / `platform` | Name the affected Asset ID and recorded platform when available. Do not infer the Asset from an event name alone. |
 | `status` / `readinessScore` / `ready` | Repeat only deterministic action or stored record values. Explain that the hard Live gate remains separate. |
 | `uncertainty` | State missing records, stale timestamps, source latency, unavailable provider, ambiguous linkage, or generated language. Use `none identified from supplied evidence` only when supported; never claim certainty beyond the source. |
@@ -69,11 +69,11 @@ Recommended presentation order: conclusion; evidence timestamp/source; Implement
 
 ### 2. Assess readiness from deterministic action output
 
-**Use:** invoke the future Agentforce Apex action backed by the existing local `TrackingPlanValidator` only after it compiles, is deployed, permissioned, and has an approved runtime telemetry provider.
+**Use:** invoke the future Agentforce Apex action backed by the deployed and tested `TrackingPlanValidator`. The custom Apex REST action is discoverable in `trackingops-dev`; Agentforce wiring remains absent.
 
 **Behavior:** repeat `overallStatus`, `readinessScore`, `criticalFindings`, `findingCount`, `ready`, `validationRunId`, `executionId`, and errors. Never calculate or repair these values in language. `ready=true` does not authorize Live status; explain remaining hard-gate prerequisites from records.
 
-**Current boundary:** the Apex class is local and uncompiled. Its factory intentionally returns `DATA360_PROVIDER_MANUAL_ONLY` outside tests. Therefore a present-day request must return capability unavailable / `Insufficient Evidence`, not a readiness claim.
+**Current boundary:** Core Fallback Fail and Pass executions are verified, but there is no agent to invoke the action. Any future response must repeat the action output and exact `Core Fallback` source; it must not use the later passing fixture to answer a request about an earlier run.
 
 ### 3. Validate tracking and return evidence/finding IDs
 
@@ -87,7 +87,7 @@ Recommended presentation order: conclusion; evidence timestamp/source; Implement
 
 **Behavior:** show finding ID, evidence, proposed owner/action, records that would be created or updated, and that approval is required. Do not treat earlier conversational assent as confirmation. On approval, call only the future Flow action; on reject/cancel/ambiguity, do not execute.
 
-**Current boundary:** the Screen Flow and atomic approval execution guard do not exist and are blocked on core automation. Until implemented and tested, the copilot may only describe the proposal and state that execution is unavailable. Consequential writes must be enforced by Flow plus a deterministic immediate recheck of authorization, freshness, finding state, and idempotency.
+**Current boundary:** the Screen Flow and atomic guard are deployed, and the exact guarded approval protocol succeeded outside Agentforce. The Screen Flow is not exposed by the REST custom Flow action catalog, so it cannot yet be claimed as an Agentforce Flow action. Preserve it; add no direct-write shortcut. Builder must confirm a supported autolaunched action plus immediate confirmation before wiring.
 
 ### 5. Prepare a bounded stakeholder update
 
@@ -101,23 +101,23 @@ Recommended presentation order: conclusion; evidence timestamp/source; Implement
 
 | Required type | Intended asset | Current truth | Activation gate |
 |---|---|---|---|
-| Apex action | `TrackingPlanValidator` deterministic validation/readiness | Local source only; uncompiled and untested in an org; native provider deliberately throws `DATA360_PROVIDER_MANUAL_ONLY` | Approved compile/deploy/test, supported runtime provider, least-privilege permissions, then supported Agentforce action wiring |
-| Flow action | Review and execute approved remediation | Not created; blocked until core approval automation and atomic guard exist | Build/test rejection, stale, unauthorized, duplicate, failure, and rollback paths; then expose through supported workflow |
+| Apex action | `TrackingPlanValidator` deterministic validation/readiness | Deployed/tested; Apex REST action discoverable; Core Fallback runtime verified; no Agentforce wiring | Builder/generator availability, least privilege, supported action wiring, and live preview |
+| Flow action | Review and execute approved remediation | Deployed Screen Flow and guard; guarded runtime verified; not discoverable as a custom Flow REST action | Preserve Screen Flow; verify a supported autolaunched Agentforce action/confirmation design in Builder without bypassing the guard |
 | Prompt Builder action | `Draft_Implementation_Status_Update` (with optional reviewed extraction contract) | Manual-only; no template/action exists | Approved Builder creation/activation, bounded output tests, supported retrieval, and action wiring |
-| Grounding | Salesforce records plus synthetic Knowledge | Records are local/unverified; Knowledge is manual-only and no article exists | Enable/configure Knowledge, create synthetic articles, test access/isolation, retrieve supported metadata/content where available |
+| Grounding | Salesforce records plus synthetic Knowledge | Salesforce runtime records are verified; Knowledge REST describes return `NOT_FOUND` and no article exists | Enable/configure Knowledge, create synthetic articles, test access/isolation, retrieve supported metadata/content where available |
 
-## Data 360 unavailable or no-evidence behavior
+## Native Data 360 unavailable or no-evidence behavior
 
-- Current runtime behavior is the structured `DATA360_PROVIDER_MANUAL_ONLY` failure. Report validation unavailable and `ready=false`; do not substitute local fixtures or a test provider.
+- Current runtime behavior uses the explicitly approved synthetic `Core Fallback`. Report that exact mode. Native Data 360 remains manual-only and must not be implied.
 - A successful provider query with no rows yields `Insufficient Evidence`, never Pass.
 - Missing source-receipt freshness, ambiguous keys, failed mapping/aggregation, or unavailable provider access is an explicit failure/escalation.
-- Never claim a Core Fallback. It is deferred until native unavailability is evidenced and fallback implementation is explicitly approved.
+- Never claim Data 360 for Core Fallback records, local CSV, or test providers.
 - State evidence latency and timestamp uncertainty. Local fixture timestamps are design data, not live evidence.
 
 ## English and Italian interaction behavior
 
 - Detect the user's language and answer consistently in English or Italian without translating API names, IDs, error codes, event names, or property names.
-- Italian examples: `La validazione non è disponibile: DATA360_PROVIDER_MANUAL_ONLY.` and `Evidenza insufficiente; non posso dichiarare l'implementazione pronta.`
+- Italian examples: `La modalità Data 360 non è configurata; la fonte runtime disponibile è Core Fallback.` and `Evidenza insufficiente; non posso dichiarare l'implementazione pronta.`
 - Confirmation must be explicit in the active language and tied to the displayed action: for example, `Approve creation of the listed Case and Task now?` / `Confermi ora la creazione del Case e del Task indicati?`
 - `Sì` or `Approvo` is valid only when it directly answers that immediately preceding confirmation and the Flow receives the explicit decision. Ambiguous language triggers clarification and no write.
 - Do not translate an action failure into softer success language. Include the exact safe code and an Italian explanation when the request is Italian.

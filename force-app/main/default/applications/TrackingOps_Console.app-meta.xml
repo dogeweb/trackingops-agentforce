@@ -2,6 +2,8 @@
 <CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
     <label>TrackingOps Console</label>
     <navType>Console</navType>
+    <formFactors>Large</formFactors>
+    <formFactors>Small</formFactors>
     <tabs>Implementation__c</tabs>
     <tabs>standard-Account</tabs>
     <tabs>standard-Opportunity</tabs>
@@ -12,5 +14,8 @@
     <tabs>Agent_Recommendation__c</tabs>
     <tabs>standard-Case</tabs>
     <tabs>standard-Task</tabs>
+    <tabs>standard-Knowledge</tabs>
+    <tabs>standard-Report</tabs>
+    <tabs>standard-Dashboard</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

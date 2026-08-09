@@ -1,12 +1,14 @@
 # Local reporting build notes
 
+> Historical build note. Current verified status is maintained in docs/FEATURE_STATUS.md and docs/DEPLOYMENT_EVIDENCE.md.
+
 ## Scope and evidence boundary
 
 This is a **local-only reporting design increment**. `force-app/main/default/reports/TrackingOps.reportFolder-meta.xml` is the only report metadata authored. It creates the intended standard report folder; it contains no report results, report definitions, dashboard, dashboard components, runtime values, or production claims.
 
 No local report definition was authored because the current source has never been deployed or retrieved from an org and does not contain known-good report or custom-report-type metadata. In particular, the custom objects do not currently declare `enableReports`; report-type availability and relationship field tokens must be confirmed in the target org after schema deployment. Hand-authoring report or dashboard XML now would risk an invalid report type, relationship token, filter syntax, or dashboard component schema.
 
-No Data 360 (formerly Data Cloud) metric is represented. Native Data 360 consumption is still manual-only, no Data Stream/DLO/DMO/Calculated Insight output exists, and no Core Fallback is selected.
+No Data 360 (formerly Data Cloud) metric is represented. Native Data 360 consumption is still manual-only, and no Data Stream/DLO/DMO/Calculated Insight output exists. The deployed and verified synthetic runtime path is explicitly labeled `Core Fallback`.
 
 ## Report assembly manifest (manual after approved schema deployment)
 
@@ -40,7 +42,7 @@ Add recommendation decision/approval and remediation cycle-time components only 
 | KPI/input | What exists locally | What is missing or deferred |
 |---|---|---|
 | Status, health, target-go-live, readiness, critical finding count | `Implementation__c` fields | Closed Won Flow and validation persistence must create/update records; no records exist. |
-| Validation status, coverage, duplicate rate, freshness, telemetry source | `Validation_Run__c` fields | An approved, consuming telemetry provider and validator execution. Native Data 360 is not configured; no fallback exists. |
+| Validation status, coverage, duplicate rate, freshness, telemetry source | `Validation_Run__c` fields | The synthetic **Core Fallback** provider and validator execution are deployed and verified. Native Data 360 remains manual-only/unverified; `Telemetry_Source__c` and `Evidence_At__c` must retain the actual evidence source and observed-time semantics. |
 | Blocker severity/platform/age | Finding severity, Asset platform, standard Case created/closed dates | Approval Flow/Apex guard, routed Case, verified cross-object report type, and populated records. |
 | Time to first valid event | `Implementation__c.Time_to_First_Valid_Event_Hours__c` | Deterministic calculation/population owner is not implemented. |
 | Recommendation approval rate | Recommendation decision, decision time, execution status fields | Approval Flow/guard, recommendation runtime records, and a verified denominator/summary formula. |

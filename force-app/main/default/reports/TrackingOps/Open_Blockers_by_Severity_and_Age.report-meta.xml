@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns><field>Validation_Finding__c$Name</field></columns>
+    <columns><field>Validation_Finding__c$Type__c</field></columns>
+    <columns><field>Validation_Finding__c$Status__c</field></columns>
+    <columns><field>Validation_Finding__c$Asset__c</field></columns>
+    <columns><field>Validation_Finding__c$Implementation__c</field></columns>
+    <columns><field>Validation_Finding__c$CreatedDate</field></columns>
+    <filter>
+        <booleanFilter>1 AND 2 AND 3</booleanFilter>
+        <criteriaItems>
+            <column>Validation_Finding__c$Status__c</column>
+            <operator>notEqual</operator>
+            <value>Resolved</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Validation_Finding__c$Status__c</column>
+            <operator>notEqual</operator>
+            <value>Superseded</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Validation_Finding__c$Status__c</column>
+            <operator>notEqual</operator>
+            <value>Dismissed</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Validation_Finding__c$Severity__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Open Blockers by Severity and Age</name>
+    <params><name>co</name><value>1</value></params>
+    <reportType>TrackingOps_Validation_Findings__c</reportType>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <sortColumn>Validation_Finding__c$CreatedDate</sortColumn>
+    <sortOrder>Desc</sortOrder>
+</Report>

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Created_Task_Id__c</fullName><description>Task ID created by the committed approved remediation. Stored as text because Task is an activity and is not a supported custom lookup target.</description><label>Created Task ID</label><length>18</length><type>Text</type></CustomField>

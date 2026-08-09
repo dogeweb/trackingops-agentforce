@@ -1,5 +1,9 @@
 # Local automation build notes
 
+> Historical build note. Current verified status is maintained in docs/FEATURE_STATUS.md and docs/DEPLOYMENT_EVIDENCE.md.
+
+Current runtime status supersedes the historical queue reference below: the verified queue is `TrackingOps_Remediation`.
+
 ## Scope and evidence boundary
 
 This local-only unit adds source for the Closed Won handoff and human-approved remediation control. It has not been deployed, compiled, Flow-validated, or run in an org.

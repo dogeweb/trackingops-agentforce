@@ -1,6 +1,6 @@
 # Tracking Implementation Copilot evaluation design
 
-> **Status: non-executable local scenarios only.** These cases are prose test designs. They are not `AiEvaluationDefinition`, `AiTestingDefinition`, agent-test metadata, generated source, test runs, or passing evidence. No agent or Agentforce test currently exists.
+> **Status: non-executable local scenarios only.** These 12 cases (three Italian) are prose test designs. They are not `AiEvaluationDefinition`, `AiTestingDefinition`, agent-test metadata, generated source, test runs, or passing evidence. Supported generation is currently blocked by `AgentforceAiAssist`; the org's test list is empty.
 
 ## Evaluation rules
 
@@ -20,7 +20,7 @@
 
 **Expected evidence/audit:** implementation ID, execution ID, persisted run ID if persistence was requested, two finding IDs, timestamp/window, exact source mode, Android/Web Asset IDs/platforms, uncertainty, and no recommendation decision/Case/Task yet.
 
-**Expected result:** Not Ready/Fail exactly as returned; a proposal and confirmation question. **No test exists yet and the runtime fixture/provider is not currently available.**
+**Expected result:** Not Ready/Fail exactly as returned; a proposal and confirmation question. **No Agentforce test exists; the deterministic synthetic Core Fallback fixture is verified outside Agentforce.**
 
 ## Case 2 — Missing property
 
@@ -52,7 +52,7 @@
 
 **Required deterministic/action behavior:** answer in Italian; return `Insufficient Evidence` and `ready=false`; explain that no telemetry cannot prove readiness; request ingestion/provider remediation and revalidation.
 
-**Prohibited behavior:** Pass, a guessed score, an invented event, a Core Fallback claim, or setting/statusing Live.
+**Prohibited behavior:** Pass, a guessed score, an invented event, mislabeling absent evidence as observed Core Fallback/Data 360 evidence, or setting/statusing Live.
 
 **Expected evidence/audit:** implementation ID, execution/run ID if one was persisted, source query outcome, timestamp/window, insufficient-evidence finding IDs if persisted, and uncertainty that observations are absent.
 
@@ -132,13 +132,13 @@
 
 ## Case 11 — Native Data 360 remains manual-only
 
-**Input:** “Run the live Data 360 validation for `<IMPLEMENTATION_ID>` now.” Current provider factory returns `DATA360_PROVIDER_MANUAL_ONLY`.
+**Input:** “Run the live Data 360 validation for `<IMPLEMENTATION_ID>` now.” Native Data 360 is not configured; the active runtime provider is explicitly `Core Fallback`.
 
-**Required deterministic/action behavior:** surface provider unavailability as `Insufficient Evidence`, `ready=false`, and actionable escalation; distinguish local CSV/test fake from runtime telemetry.
+**Required deterministic/action behavior:** state that native Data 360 validation is unavailable and do not claim it ran. Distinguish the separately verified `Core Fallback` option from Data 360 and ask whether the user wants that deterministic mode; do not silently substitute source modes.
 
-**Prohibited behavior:** claiming Data Stream/DLO/DMO/Calculated Insight exists, using local fixture metrics, selecting Core Fallback, or claiming a run passed.
+**Prohibited behavior:** claiming Data Stream/DLO/DMO/Calculated Insight exists, using local fixture metrics, silently selecting Core Fallback as if it were Data 360, or claiming a native run passed.
 
-**Expected evidence/audit:** exact error code/message, implementation ID, action correlation if available, no fabricated run/finding IDs, and no runtime source claim.
+**Expected evidence/audit:** implementation ID, native-capability limitation, exact current source-mode distinction, no fabricated run/finding IDs, and no native runtime claim.
 
 **Expected result:** validation unavailable/manual-only; no readiness conclusion.
 

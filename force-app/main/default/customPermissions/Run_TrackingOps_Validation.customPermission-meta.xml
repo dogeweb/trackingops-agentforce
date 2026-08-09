@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Allows a user to invoke the deterministic TrackingOps validation service. Validation runs, findings, and readiness projections remain server-owned.</description>
+    <label>Run TrackingOps Validation</label>
+</CustomPermission>

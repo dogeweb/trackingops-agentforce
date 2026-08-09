@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>Implementation__c</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>TrackingOps implementation lifecycle, health, and readiness reporting.</description>
+    <label>TrackingOps Implementations</label>
+    <sections>
+        <columns><checkedByDefault>true</checkedByDefault><field>Name</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Status__c</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Health__c</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Target_Go_Live__c</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Readiness_Score__c</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Critical_Findings__c</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Last_Validation_At__c</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Latest_Validation_Status__c</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Latest_Evidence_At__c</field><table>Implementation__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Telemetry_Mode__c</field><table>Implementation__c</table></columns>
+        <masterLabel>Implementations</masterLabel>
+    </sections>
+</CustomReportType>
