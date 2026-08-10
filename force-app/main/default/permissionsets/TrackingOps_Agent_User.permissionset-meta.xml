@@ -1,56 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <label>TrackingOps Agent User</label>
-    <description>Future internal agent read/execute access for deterministic validation responses only. It cannot approve remediation, create Cases or Tasks, or bypass the go-live gate.</description>
-    <classAccesses><apexClass>TrackingPlanValidator</apexClass><enabled>true</enabled></classAccesses>
-    <classAccesses><apexClass>TrackingReadinessPanelController</apexClass><enabled>true</enabled></classAccesses>
-    <customPermissions><enabled>true</enabled><name>Run_TrackingOps_Validation</name></customPermissions>
-    <fieldPermissions><editable>false</editable><field>Implementation__c.Readiness_Score__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Implementation__c.Health__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Implementation__c.Telemetry_Mode__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Implementation__c.Latest_Validation_Run__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Asset.Implementation__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Asset.Platform__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Tracking_Requirement__c.Asset__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Tracking_Requirement__c.Property_Name__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Tracking_Requirement__c.Expected_Data_Type__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Tracking_Requirement__c.Required__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Tracking_Requirement__c.Business_Importance__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Tracking_Requirement__c.Platform__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Tracking_Requirement__c.Review_Status__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Implementation__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Asset__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Event_Name__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Property_Name__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Observed_Count__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Last_Seen_At__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Duplicate_Rate__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Valid_Property_Rate__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Data_Type__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Provider__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Provenance__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.Evidence_Hash__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Observed_Telemetry__c.External_Evidence_Id__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Run__c.Overall_Status__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Run__c.Completed_At__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Run__c.Freshness_Minutes__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Run__c.Telemetry_Source__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Run__c.Evidence_At__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Run__c.Window_Start__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Run__c.Window_End__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Run__c.Scope_Fingerprint__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Finding__c.Severity__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Finding__c.Asset__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Finding__c.Implementation__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Finding__c.Type__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Finding__c.Evidence__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Finding__c.Suggested_Action__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>Validation_Finding__c.Status__c</field><readable>true</readable></fieldPermissions>
-    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Account</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <description>Read-only runtime access to a shared implementation root and deterministic readiness action. No remediation, child-object, Case, Task, or telemetry access.</description>
+    <classAccesses><apexClass>AgentforceTrackingReadinessAction</apexClass><enabled>true</enabled></classAccesses>
+    <fieldPermissions><editable>false</editable><field>Implementation__c.Telemetry_Key__c</field><readable>true</readable></fieldPermissions>
     <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Implementation__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
-    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Asset</object><viewAllRecords>false</viewAllRecords></objectPermissions>
-    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Tracking_Requirement__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
-    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Observed_Telemetry__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
-    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Validation_Run__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
-    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Validation_Finding__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
 </PermissionSet>

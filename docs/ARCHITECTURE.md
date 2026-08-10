@@ -1,34 +1,34 @@
 # TrackingOps architecture
 
-## Verified runtime
+## Verified runtime and read-only Agentforce surface
 
 ```mermaid
 flowchart LR
-  A[Sales Cloud<br/>Closed Won Opportunity] --> B[Closed Won record-triggered Flow]
-  B --> C[TrackingOps domain<br/>Implementation, Assets, requirements, Tasks]
-  C --> D[CoreTelemetryProvider<br/>Observed_Telemetry__c]
-  D --> E[Deterministic validator<br/>scope fingerprint + timestamp policy]
-  E --> F[Human approval<br/>Screen Flow + server guard]
-  F --> G[Service lifecycle<br/>Implementation Blocker Case + Queue + Task]
-  G --> H[Corrected Core Fallback evidence]
-  H --> E
-  E --> I[Live only after evidence, tasks, review, and signoff]
-  J[Native Data 360<br/>manual-only / unverified] -. optional future provider .-> D
-  K[Agentforce<br/>unavailable / design-only] -. optional explanation/action surface .-> E
+  A[Sales Cloud Closed Won Opportunity] --> B[Closed Won record-triggered Flow]
+  B --> C[Implementation, Assets, requirements, Tasks]
+  C --> D[CoreTelemetryProvider / Observed_Telemetry__c]
+  D --> E[Deterministic validator]
+  E --> F[Read-only readiness facade]
+  F -. discoverable custom action schema .-> G[Agentforce surface]
+  E --> H[Hard Live gate]
+  E --> I[Screen Flow and server-owned approval]
+  I --> J[Blocker Case, Queue, remediation Task]
+  J --> D
+  K[Native Data 360<br/>manual-only / unverified] -. future provider .-> D
 ```
 
-Solid lines are deployed and runtime-verified. The Core Fallback is synthetic-only and is persisted with explicit source/provenance. Validation Runs persist an immutable current-scope fingerprint. The validator persistence service, go-live gate, remediation guard, and readiness panel recompute the current scope and reject changed scope until revalidation. `Evidence_At__c` is the freshness authority. `Completed_At__c` is only process completion.
+The solid path is deployed and runtime-verified. Core Fallback is synthetic-only and is explicitly persisted as the telemetry source. The read-only readiness facade deployment is `0Affj00000MVoAMCA1`; its post-deploy result was 49/49. A read-only LumenCasa invocation returned authoritative corrected Pass, 100, On Track, zero blockers, and `Core Fallback`. The facade is discoverable but not bound to an active Agentforce conversation.
 
 ## Design choices
 
-- Standard Salesforce objects carry commercial and service context. Custom objects exist only for implementation tracking, requirements, validation evidence, findings, and recommendation audit.
-- Apex owns event/property comparison, coverage, duplicate rate, freshness, provider checks, immutable scope fingerprints, persistence, and readiness authority. No language model computes a hard score or eligibility decision.
-- A shared CMT timestamp policy rejects future evidence/windows beyond the five-minute default and stale or missing `Evidence_At__c`. Flow owns the Closed Won orchestration and explicit approval experience. The server guard rechecks permission, scope, evidence time, finding state, nonce/version, and idempotency before creating work.
+- Standard Salesforce objects carry commercial and service context. Custom objects cover implementation tracking, requirements, validation evidence, findings, and recommendation audit.
+- Apex owns event/property comparison, coverage, duplicate rate, freshness, provider checks, scope fingerprints, persistence, and readiness authority. Generated text does not compute a hard score or eligibility decision.
+- Flow owns Closed Won orchestration and the explicit approval experience. The server guard rechecks permissions, scope, evidence time, finding state, nonce/version, and idempotency before creating work.
 - Case and Task writes are auditable and converge on replay. A remediation Task alone cannot validate or launch.
-- The LWC is read-only and launches the Flow. Interactive UI evidence remains uncaptured.
+- The readiness facade is read-only. The approved write path is the Screen Flow and server guard, not the Agentforce read action.
 
-## Optional boundaries
+## Evidence boundaries
 
-Native Data 360 design is documented in `docs/DATA360_NATIVE_DESIGN.md`, but no stream, DLO, DMO, calculated insight, or native provider is verified. Agentforce generation failed with `FUNCTIONALITY_NOT_ENABLED: [AgentforceAiAssist]`; no agent, Knowledge grounding, Prompt Builder action, or Agentforce test is claimed.
+Native Data 360 design is documented in `docs/DATA360_NATIVE_DESIGN.md`, but no native stream, DLO, DMO, calculated insight, or provider is runtime-verified. Prompt Builder and Knowledge grounding are not verified. The interactive Flow interview and rendered dashboard evidence were not manually captured.
 
-The final authority hardening is covered by future evidence/window, scope mutation and revalidation, Asset mutation Live rejection, immutable fingerprint, and 200-request bulk tests in the final 39-test run.
+`Evidence_At__c` is the freshness authority. `Completed_At__c` records process completion only. Both v1 runs persist matching scope fingerprints; current scope is recomputed at validator persistence, go-live, remediation, and readiness reads. Changed scope requires revalidation.

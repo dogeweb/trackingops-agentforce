@@ -1,6 +1,6 @@
 # TrackingOps Salesforce deployment and demo setup
 
-This guide reproduces the verified synthetic Core Fallback path. It does not configure Agentforce, Knowledge, Prompt Builder, native Data 360, Entitlements, or Milestones. Those are manual-only or unavailable external gates.
+This guide reproduces the verified synthetic Core Fallback path. It does not configure Agentforce runtime, Knowledge, Prompt Builder, native Data 360, Entitlements, or Milestones. Agentforce spec/bundle generation and an Agent Script compilation checkpoint are available, but the repaired read facade, current script revision, publication, activation, actions, and tests remain unverified gates.
 
 ## Prerequisites
 
@@ -69,9 +69,9 @@ Assign the deployed Admin permission set to the approved demo user:
 sf org assign permset --name TrackingOps_Admin --target-org "$TARGET_ORG"
 ```
 
-Intended least-privilege users use `TrackingOps_Implementation_Consultant` or `TrackingOps_Read_Only_Stakeholder` as appropriate. `TrackingOps_Agent_User` is deployed for a future Agentforce extension but is not used by the executable demo. Verify effective access before demo data changes.
+Intended least-privilege users use `TrackingOps_Implementation_Consultant` or `TrackingOps_Read_Only_Stakeholder` as appropriate. The deployed historical `TrackingOps_Agent_User` is not used by the executable demo; its repaired local metadata is read-only and has not been deployment-validated. Verify effective access before any future Agentforce check.
 
-Manual UI work remains required for the interactive record page/Screen Flow interview, screenshots, and any external capability. Agentforce is unavailable because the org/user returned `FUNCTIONALITY_NOT_ENABLED: [AgentforceAiAssist]`. Native Data 360, Knowledge, Prompt Builder, and Entitlement/Milestone setup is not part of the verified path.
+Manual UI work remains required for the interactive record page/Screen Flow interview, screenshots, and any external capability. The historical `AgentforceAiAssist` generation blocker is resolved for generation only; Agentforce runtime remains unavailable because no current read action is deployed/bound and no agent is published or active. Native Data 360, Knowledge, Prompt Builder, and Entitlement/Milestone setup is not part of the verified path.
 
 ## Deterministic demo sequence
 

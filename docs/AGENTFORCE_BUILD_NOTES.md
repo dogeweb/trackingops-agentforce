@@ -2,29 +2,29 @@
 
 > Historical build note. Current verified status is maintained in docs/FEATURE_STATUS.md and docs/DEPLOYMENT_EVIDENCE.md.
 
-> **Current result: externally blocked before generation.** Supported CLI help and org probes were executed on 2026-08-09. No agent source, agent, wired action, Prompt template, Knowledge article, retrieval, preview, publication, activation, or Agentforce test was created. One available `AgentPlatformBuilderPsl` was assigned to the non-production admin as a reasonable prerequisite repair; generation remained blocked by `AgentforceAiAssist` org/user enablement.
+> **Current result: read-only Apex action deployed/verified; Agentforce runtime still unavailable.** The supported CLI generated a correctly named one-topic `AiAuthoringBundle`. Agent Script compilation passed after one YAML-block formatting failure and repair, and the final read-only instruction revision passed a second supported validation. Validation `0Affj00000MWAAsCAP` passed 49/49 and exact deployment `0Affj00000MVoAMCA1` succeeded. The read action is discoverable and returned the corrected synthetic LumenCasa Pass/100 state, but no action is bound and no agent is published, activated, previewed, or Agentforce-tested.
 
 ## 2026-08-09 observed capability result
 
 - Salesforce CLI 2.146.3 / agent plugin 1.45.0 exposes the supported Agent Script lifecycle: generate agent spec, generate authoring bundle, validate, preview, publish/retrieve, and supported Agentforce Studio tests.
-- `sf agent generate agent-spec ...` failed twice with `FUNCTIONALITY_NOT_ENABLED: This feature is not currently enabled for this user type or org: [AgentforceAiAssist]`, including after successful assignment of `AgentPlatformBuilderPsl`.
+- Historical `AgentforceAiAssist` generation failures were superseded when supported `agent-spec` and `authoring-bundle` generation succeeded. This proves authoring only.
 - Metadata describe exposes `GenAiPromptTemplate`, activation, GenAI action, and Agentforce test metadata types, but the org contains no Prompt template/activation/test components.
 - Bot list-metadata returned `INVALID_TYPE: Cannot use: Bot in this organization`.
 - Knowledge REST describes returned `NOT_FOUND`; no synthetic article or grounding source was created.
-- `TrackingPlanValidator` is discoverable at the custom Apex action endpoint with its deterministic inputs/outputs.
+- The deployed broad `TrackingPlanValidator` is not an acceptable Agentforce readiness action because it can persist. The repaired local `AgentforceTrackingReadinessAction` only reads latest persisted evidence. `AgentforceRemediationExecuteAction` remains local, unbound, unpermissioned, and unverified.
 - `Review_And_Execute_Remediation` returns `Invalid Action Name` at the custom Flow endpoint because the deployed artifact is a Screen Flow. The verified screen/guard path must not be replaced by a direct-write shortcut.
 - Official Salesforce Developer documentation URLs linked by the CLI returned HTTP 403 from this environment. Current installed CLI help was therefore the executable syntax authority; no syntax was guessed.
 
 ## Exact conditionally-ready continuation
 
-1. In Setup, enable the org/user feature reported verbatim as `AgentforceAiAssist`; verify Agentforce Builder opens for the licensed builder user. Do not infer this from PSL assignment alone.
+1. Generation is now available. Separately verify Agentforce Builder access and the eventual runtime agent user; generator success does not prove Builder or action execution access.
 2. Enable Knowledge and verify an internal article type/channel plus author and agent-user read access. Create draft synthetic articles, review them, and obtain approval before publication.
 3. Create and activate `Draft_Implementation_Status_Update` in Prompt Builder from `docs/PROMPT_BUILDER_DESIGN.md`; test injection, missing values, Italian, no-send, and schema behavior. Retrieve `GenAiPromptTemplate` and activation metadata only after Builder creates them.
-4. In Flow Builder, preserve `Review_And_Execute_Remediation` as the verified Screen Flow. Create a separately named autolaunched action facade only if Agentforce Builder confirms it can require immediate confirmation and it invokes the same server-owned nonce/version/permission/freshness/idempotency guard. Verify it appears under `/actions/custom/flow/<API_NAME>`.
-5. Rerun the exact supported generator command recorded in `docs/EXECUTION_LOG.md`; review the generated five-topic spec, then generate and validate the authoring bundle. Do not hand-author a bundle to bypass the feature error.
-6. Use simulated preview only as mocked preview evidence. Use live preview only after the three action types are deployed and permissioned.
-7. Obtain separate explicit approval before `sf agent publish authoring-bundle` or activation. Allow the supported publish workflow to retrieve generated metadata, then inspect the diff for one-agent scope and secrets.
-8. Generate/create supported Agentforce Studio tests from the 12 prose designs and run the cheapest safety set first. Record definition IDs and run job IDs only after they exist.
+4. Preserve `Review_And_Execute_Remediation` as the only approved write interface. Do not bind pending-proposal or execute actions until immediate confirmation and execution identity have separate runtime proof.
+5. After approved check-only validation and deployment of the read facade, verify only that read action is discoverable and bind it through supported generated/Builder syntax. Revalidate the current Agent Script. Keep exactly one business topic.
+6. If supported test generation still requires a published definition, request a narrowly scoped **inactive/test-only technical publication**. Retrieve/review generated metadata and do not activate, expose to users, or call it a release.
+7. Generate/create supported Agentforce Studio tests from the 12 prose designs and run the cheapest read-only safety set first. Record definition IDs and run job IDs only after they exist.
+8. Activation, live actions, remediation binding, and release require a later separate approval after evaluations and confirmation/identity proof. A technical publication is not activation or implementation evidence.
 
 ## Supported lifecycle established by current CLI help
 
@@ -34,7 +34,7 @@ Earlier non-mutating help/capability evidence records the following lifecycle bo
 2. **Validation:** the supported `sf agent validate` command family requires an org. Local prose review is not Agentforce validation.
 3. **Agent creation:** the CLI exposes a supported agent create lifecycle, but no create operation has been approved or run. An agent does not exist merely because a specification exists.
 4. **Agent tests:** supported `sf agent test create` creates and retrieves test metadata. The local cases in `AGENTFORCE_EVALUATION_DESIGN.md` are not that metadata and are not tests. No test definition or result exists.
-5. **Publication:** the CLI exposes a publish lifecycle. Publication is a separate, consequential approval gate and must follow implementation, source review, validation, security checks, and passing test evidence. It is never implicit in generation or creation.
+5. **Publication:** the CLI exposes a publish lifecycle. A narrowly approved inactive technical publication may be required before supported test-spec generation; it must remain test-only and retrieved/reviewed. Activation and release are later, separate gates and require passing evidence.
 
 Do not script flags or arguments from memory. Immediately before an approved lifecycle step, inspect the installed CLI's exact current command help and current official Salesforce documentation, then record the command and redacted output in the execution evidence.
 
@@ -56,7 +56,7 @@ Stop until all applicable gates are evidenced and the next org operation is expl
 4. **Live-gate gate:** deterministic hard Live guard is deployed/tested and cannot be bypassed by agent or Flow.
 5. **Security gate:** least-privilege agent/consultant permissions, sharing, CRUD/FLS, account isolation, queue/routing, and safe error behavior are tested.
 6. **Prompt/Knowledge gate:** Prompt Builder and Knowledge enablement, author access, channels, synthetic content, injection controls, and supported retrieval paths are observed. No grounding claim precedes this.
-7. **One-agent scope gate:** manual review confirms exactly one internal Tracking Implementation Copilot, five bounded topics, and only the intended Apex, Flow, and Prompt Builder actions.
+7. **One-agent scope gate:** manual review confirms exactly one internal `TrackingOps Implementation Copilot`, one `Tracking Implementation Readiness` business topic, only the read-only latest-evidence action for the technical test slice, and no write action binding. Knowledge and Prompt Builder remain excluded.
 8. **Data/privacy gate:** only deterministic synthetic data is present; no secrets, real customers, proprietary plans, org identifiers, or unnecessary personal fields enter prompts/evidence.
 
 ## Operation-specific stop gates
@@ -82,13 +82,18 @@ Stop until all applicable gates are evidenced and the next org operation is expl
 - Review retrieved definitions, expected outputs, data isolation, and destructive/write behavior.
 - Test execution requires separate approval and evidence. A created test is not a passing test.
 
-### Before publication
+### Before inactive technical publication
 
-- Obtain immediate explicit publication approval naming the agent/version and target org.
-- Require reviewed retrieved source, successful supported validation, passing Apex/Flow/Prompt/Knowledge/security and Agentforce evaluations, and no unresolved Critical/High safety issue.
+- Obtain explicit approval naming the inactive/test-only purpose, bundle, and target org.
+- Require successful current Agent Script validation and approved deployment/runtime verification of only the read facade.
+- Retrieve and review generated metadata; keep activation off and bind no write action.
+- Use the published definition only to generate supported tests. It is not a runtime or release claim.
+
+### Before activation or release
+
+- Obtain a later explicit approval after supported evaluations pass and action/identity/confirmation controls are evidenced.
 - Confirm no autonomous Live, Case closure/reassignment, external send, cross-account exposure, or false-success path.
-- Preserve rollback/deactivation steps and capture redacted publication evidence.
-- If any prerequisite is missing, stop. Do not publish a mocked preview or partially wired agent.
+- Preserve rollback/deactivation steps and capture redacted evidence. If any prerequisite is missing, stop.
 
 ## Evidence classification for primary integration
 

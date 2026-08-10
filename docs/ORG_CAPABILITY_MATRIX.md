@@ -10,13 +10,15 @@
 | LWC readiness panel | DEPLOYED AND VERIFIED | Deployed read-only panel recomputes current scope; Jest passed 1 suite/12 tests |
 | Reports/Dashboards metadata | DEPLOYED AND VERIFIED | Metadata deployed; populated rendered output not manually captured |
 | CoreTelemetryProvider / Observed_Telemetry__c | FALLBACK | Synthetic Core Fallback runtime is deployed and verified |
-| Native Data 360 | MANUAL-ONLY | Design exists; native stream, DLO, DMO, insight, and provider consumption unverified |
-| Agentforce Builder / Agent Script | UNAVAILABLE | Supported generation returned `FUNCTIONALITY_NOT_ENABLED: [AgentforceAiAssist]`; no agent source exists |
-| Agentforce testing | UNAVAILABLE | No agent and no supported test definitions |
-| Prompt Builder | MANUAL-ONLY | No verified template, activation, or action |
-| Salesforce Knowledge | UNAVAILABLE | Knowledge configuration/grounding unavailable |
+| Native Data 360 | MANUAL-ONLY | Data Cloud license assignments and standard Account/Contact stream definitions are visible; no TrackingOps stream, DLO, DMO, insight, or provider consumption is runtime-verified |
+| Agentforce Builder / Agent Script generation | MANUALLY VERIFIED | On 2026-08-09 the supported CLI generated an internal one-topic agent spec and an `AiAuthoringBundle` probe. Setup confirms the assigned Agent Platform Builder permission set includes `Manage AI Agents`; idempotent assignment responses confirm Builder, Prompt Template User, and Data Cloud User are already assigned. The new Builder persisted and committed an isolated actionless smoke-test version as Inactive using the dedicated Agent User. No TrackingOps agent is published or active |
+| Agentforce Apex readiness action | DEPLOYED AND VERIFIED | Deployed custom action is discoverable and returned the current corrected synthetic LumenCasa state as authoritative Pass/100/On Track/zero blockers/`Core Fallback`; it is not yet agent-bound |
+| Agentforce publication / activation | PLANNED | CLI publication and activation commands are available. They have not been run; publication remains a separate explicit approval gate |
+| Agentforce testing | MANUALLY VERIFIED | `sf agent test list` reached the org successfully and returned an empty list. The Agentforce Studio runner is available, but no TrackingOps evaluation exists or has passed |
+| Prompt Builder | MANUAL-ONLY | Einstein Prompt Templates licensing is active and assigned, but no `GenAiPromptTemplate` metadata, activation, action, or runtime execution is verified |
+| Salesforce Knowledge | UNAVAILABLE | Both `Knowledge__kav` and `KnowledgeArticleVersion` runtime queries are unsupported; no article or grounding claim |
 | Entitlement/Milestones | MANUAL-ONLY | Standard capability unconfigured |
 | Interactive Screen Flow/screenshots | MANUAL-ONLY | Metadata and server guard deployed/tested through services; interactive interview not manually captured |
 | Custom Lightning Type, Omni-Channel, Experience Cloud, Slack/MCP | PLANNED | Stretch only |
 
-Visible licenses or metadata entities are not treated as configured feature evidence. The Core Fallback and native Data 360 paths remain explicitly separate.
+The previous `FUNCTIONALITY_NOT_ENABLED: [AgentforceAiAssist]` blocker is resolved for generation. Visible licenses or metadata entities are still not treated as configured runtime evidence. The generated capability probe is disposable and must not be published. The Core Fallback and native Data 360 paths remain explicitly separate.

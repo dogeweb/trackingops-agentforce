@@ -3,6 +3,7 @@
     <label>TrackingOps Implementation Consultant</label>
     <description>Least-privilege delivery access. The consultant owns the private Implementation created from an owned Opportunity and can run deterministic validation and explicitly approved remediation only.</description>
     <applicationVisibilities><application>TrackingOps_Console</application><visible>true</visible></applicationVisibilities>
+    <classAccesses><apexClass>AgentforceTrackingReadinessAction</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>ClosedWonHandoffService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>RemediationApprovalService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>RemediationRecommendationService</apexClass><enabled>true</enabled></classAccesses>

@@ -1,37 +1,31 @@
-# Three-minute Core Fallback demo
+# Three-minute TrackingOps demo
 
-This is the executable demo. It uses synthetic LumenCasa data, deployed Salesforce automation, deterministic Apex, `CoreTelemetryProvider`, and a Screen Flow/server guard. Agentforce is not available in the verified org and is not part of this script.
+This demo uses synthetic LumenCasa data, deployed Salesforce automation, deterministic Apex, Core Fallback telemetry, the read-only readiness facade, and the Screen Flow/server guard.
 
 ## 0:00-0:30: commercial handoff
 
-Show the synthetic LumenCasa Account, stakeholders, Opportunity, and Web Analytics/Mobile Analytics Opportunity Products. Change Stage to Closed Won. Say: “The sold scope is now the input to an implementation, not a second manual intake.”
+Show the synthetic Account, stakeholders, Opportunity, and Web Analytics/Mobile Analytics Opportunity Products. Change Stage to Closed Won. Explain that sold scope becomes the input to implementation work.
 
 ## 0:30-0:55: Flow-created work
 
-Show exactly one Implementation, three Assets with stable telemetry keys, five approved requirements, and six onboarding Tasks. Repeat the handoff or show the replay result to demonstrate idempotency.
+Show exactly one Implementation, three Assets with stable telemetry keys, five approved requirements, and six onboarding Tasks. Replay the handoff to show idempotency.
 
-## 0:55-1:25: deterministic failure
+## 0:55-1:20: readiness surface
 
-Show the authoritative Core Fallback validation: Fail, 71.43% coverage, matching v1 scope fingerprint, and `Evidence_At__c` as the evidence timestamp. Show exactly two findings: Critical Android `purchase_completed` missing `order_value`, and High Web `checkout_started` with a 3% duplicate spike. Attempt Live. The forged/non-authoritative attempt is rejected by the hard gate.
+Invoke the deployed read-only readiness action for LumenCasa. Show the authoritative corrected result: Pass, 100, On Track, zero blockers, and `Core Fallback`. State that the action is discoverable but not bound to an active Agentforce conversation.
 
-## 1:25-2:05: human-approved remediation
+## 1:20-1:50: deterministic failure
 
-Launch the readiness panel action and Screen Flow. The LWC supplies the Implementation/finding inputs and Jest covers the input/outcome contract. The interactive Flow interview and screenshots were not manually captured, so narrate verified server behavior rather than claiming a captured screen.
+Use the failing synthetic batch. Show Fail at 71.43%, the matching v1 scope fingerprint, and `Evidence_At__c`. Show Critical Android `purchase_completed` missing `order_value` and High Web `checkout_started` with a 3% duplicate spike. Attempt Live and show rejection.
 
-Approve the recommendation, then replay approval. Show exactly one audited recommendation, one `Implementation_Blocker` Case owned by `TrackingOps_Remediation`, and one remediation Task. Completing only the remediation Task does not validate or launch.
+## 1:50-2:25: human-approved remediation
 
-## 2:05-2:40: corrected evidence and go-live
+Launch the readiness panel action and Screen Flow. The interactive interview was not manually captured, so narrate verified server behavior rather than claiming a captured screen. Approve and replay approval. Show one audited recommendation, one routed blocker Case, and one remediation Task. Completing only the Task does not launch.
 
-Load the corrected synthetic batch and rerun validation. Show Pass at 100%, zero duplicate rate, and Resolved findings. Complete six onboarding Tasks plus the remediation Task, record review/signoff, and run the go-live script. The gate then permits Live and Health is On Track.
+## 2:25-3:00: corrected evidence and boundary
 
-## 2:40-3:00: evidence close
-
-Show Apex/Jest/Analyzer evidence and explain the boundary: 194/194 deployment validation, 39/39 post-deploy Apex, 12 Jest tests, and 0 Critical/High analyzer findings. Core Fallback is deployed and verified; native Data 360 is manual-only/unverified; Agentforce, Knowledge, and Prompt Builder are unavailable or manual-only extensions. Mention immutable scope fingerprints, five-minute future-time protection, and the 200-request bulk/security coverage.
+Load corrected synthetic evidence, rerun validation, complete required work and signoff, and show the permitted Live transition. Close with 194/194 deployment validation, 39/39 Apex, 12 Jest tests, and zero Critical/High analyzer findings. Distinguish Core Fallback from unverified native Data 360 and distinguish the deployed read-only facade from an active Agentforce conversation.
 
 ## Controlled failure
 
-Use the premature Live attempt, which is already verified. The expected result is a validation exception and no launch. Do not present the Agentforce Italian prompt, Knowledge grounding, or Data 360 stream as executable features.
-
-## Future extension, not executable today
-
-After the external `AgentforceAiAssist` dependency is enabled, Builder could add a grounded internal copilot with Apex validation, Prompt Builder drafting, Knowledge retrieval, and a Flow action. That work is design-only in this release.
+Use the premature Live attempt. Expected result: validation rejection and no launch. Do not present Agentforce write actions, Knowledge grounding, Prompt Builder, or native Data 360 ingestion as executable features.

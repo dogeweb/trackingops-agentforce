@@ -19,16 +19,18 @@ These are deliberately **not** navigation instructions yet: Phase 0 established 
 | Knowledge | unavailable | Resolve the observed REST `NOT_FOUND` boundary; capture enablement/channel/author/agent-reader evidence and article retrieval path |
 | Entitlement/Milestones | manual-only | Entitlement process, milestone configuration, Case linkage, and rollback evidence |
 | Data 360 | manual-only | Follow the proposed keys/mapping/reconciliation contract in `docs/DATA360_NATIVE_DESIGN.md`; capture observed/current-official navigation, workspace access, source → Data Stream → DLO → DMO → aggregate → consuming-provider evidence, latency, rollback, and redacted output |
-| Agentforce / Prompt Builder | Agentforce generation unavailable; Prompt Builder manual-only | Enable the exact missing `AgentforceAiAssist` feature, verify Builder, create the bounded Prompt template, then follow `docs/AGENTFORCE_BUILD_NOTES.md`; capture generated/retrieved source, validation, mocked/live preview distinction, separate publication approval, and test evidence |
+| Agentforce / Prompt Builder | Agentforce generation available; runtime unavailable; Prompt Builder manual-only | Current one-topic source exists and had a compilation checkpoint before later instruction edits. Validate/deploy the read-only facade only after approval, bind no write action, and separate inactive test-only publication from later activation/release. Capture generated/retrieved source and test evidence without claiming runtime |
 
 Observed next boundaries:
 
-1. Enable `AgentforceAiAssist` for the org/user; PSL assignment alone did not resolve generation.
-2. Create/activate the bounded Prompt Builder template and retrieve its supported metadata.
-3. Enable/configure Knowledge and create reviewed synthetic internal articles; article publication requires approval.
-4. Generate and validate exactly one Agent Script authoring bundle; preview first, then request separate publication/activation approval.
-5. Configure Data Stream, DLO/DMO mapping, calculated insight/data graph, and segment.
-6. Configure Path, Lightning pages, Reports/Dashboards, Entitlement/Milestones, and a custom Lightning Type when supported.
-7. Assign permission sets and agent user.
+1. Check-only validate the repaired read facade and Agent User FLS; deployment requires separate approval.
+2. Verify the read action is discoverable, bind only that action through supported tooling, and validate the current Agent Script revision.
+3. If required for test generation, request an inactive/test-only technical publication and retrieve/review its generated metadata. Do not activate it.
+4. Generate supported Agentforce Studio tests, then keep activation/release as a later approval gate.
+5. Create/activate the bounded Prompt Builder template only as optional later scope and retrieve its supported metadata.
+6. Enable/configure Knowledge only as optional later scope and create reviewed synthetic internal articles; article publication requires approval.
+7. Configure Data Stream, DLO/DMO mapping, calculated insight/data graph, and segment.
+8. Configure Path, Lightning pages, Reports/Dashboards, Entitlement/Milestones, and a custom Lightning Type when supported.
+9. Assign permission sets and agent user only after effective-access review.
 
 Manual work never hides an incomplete feature. Mirror status in the capability matrix and feature ledger.

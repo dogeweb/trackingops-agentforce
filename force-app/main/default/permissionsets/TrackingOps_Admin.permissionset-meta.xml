@@ -3,6 +3,7 @@
     <label>TrackingOps Admin</label>
     <description>Operational administration and deterministic-service access without Modify All. Audit transitions remain server-owned and remediation still requires explicit approval.</description>
     <applicationVisibilities><application>TrackingOps_Console</application><visible>true</visible></applicationVisibilities>
+    <classAccesses><apexClass>AgentforceTrackingReadinessAction</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>ClosedWonHandoffService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>RemediationApprovalService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>RemediationRecommendationService</apexClass><enabled>true</enabled></classAccesses>
