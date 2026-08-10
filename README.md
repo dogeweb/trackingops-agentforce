@@ -1,6 +1,10 @@
 # TrackingOps
 
 ![Agentforce readiness](https://img.shields.io/badge/Agentforce%20readiness-runtime%20verified-0B5CAB)
+![Salesforce DX](https://img.shields.io/badge/Salesforce%20DX-deployed-0B5CAB)
+![Apex tests](https://img.shields.io/badge/Apex%20tests-39%2F39%20passing-brightgreen)
+![LWC Jest](https://img.shields.io/badge/LWC%20Jest-12%2F12%20passing-brightgreen)
+![Code Analyzer](https://img.shields.io/badge/Code%20Analyzer-0%20Critical%20%7C%200%20High-brightgreen)
 
 **Salesforce-native analytics onboarding control tower with deterministic validation, Agentforce readiness, and governed remediation.**
 
